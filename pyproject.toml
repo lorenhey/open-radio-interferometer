@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "open-radio-interferometer"
-version = "0.1.0"
-description = "A transparent, end-to-end radio interferometer laboratory."
+version = "2.0.0"
+description = "A transparent, end-to-end radio interferometer laboratory: aperture synthesis, FX correlation, UVW transformations, and imaging."
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
@@ -17,8 +17,6 @@ dependencies = [
     "matplotlib",
     "click",
     "rich",
-    "pyside6",
-    "pyqtgraph",
 ]
 
 [project.optional-dependencies]
@@ -32,4 +30,5 @@ dev = [
 ori = "open_radio_interferometer.cli.main:cli"
 
 [tool.pytest.ini_options]
+pythonpath = ["src"]
 testpaths = ["tests"]
