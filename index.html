@@ -3,552 +3,567 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>open-radio-interferometer — Laboratorio de Radiointerferometría & Síntesis de Apertura</title>
-  
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- FontAwesome -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <!-- KaTeX for crisp mathematical formulas -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
-
-  <!-- Custom Stylesheet -->
+  <title>open-radio-interferometer — Cuaderno de síntesis de apertura y radiointerferometría</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f7f4ec'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%231b4965' stroke-width='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='30' stroke='%231b4965' stroke-width='1.5'/%3E%3Cline x1='2' y1='16' x2='30' y2='16' stroke='%231b4965' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%239e3b24'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="flex flex-col min-h-screen text-slate-100 antialiased selection:bg-cyan-500 selection:text-white">
+<body>
+  <div class="page-shell">
 
-  <!-- Header -->
-  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-50 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex items-center justify-between h-16">
-        
-        <!-- Logo & Branding -->
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 text-xl shadow-inner">
-            <i class="fa-solid fa-tower-broadcast"></i>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="text-lg font-bold tracking-tight text-white font-mono">open-radio-interferometer</span>
-              <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-cyan-950 text-cyan-400 border border-cyan-800">v2.0.0</span>
-            </div>
-            <p class="text-xs text-slate-400 hidden sm:block">Laboratorio Abierto de Síntesis de Apertura & Radioastronomía</p>
-          </div>
-        </div>
-
-        <!-- Navigation Tabs -->
-        <nav class="hidden md:flex space-x-1">
-          <button class="nav-tab-btn active-tab px-3 py-2 text-xs font-semibold rounded-t flex items-center gap-1.5 transition" data-tab="synthesis">
-            <i class="fa-solid fa-circle-nodes"></i> Síntesis & (u,v)
-          </button>
-          <button class="nav-tab-btn inactive-tab px-3 py-2 text-xs font-semibold rounded-t flex items-center gap-1.5 transition" data-tab="imaging">
-            <i class="fa-solid fa-braille"></i> Imágenes DFT
-          </button>
-          <button class="nav-tab-btn inactive-tab px-3 py-2 text-xs font-semibold rounded-t flex items-center gap-1.5 transition" data-tab="clean">
-            <i class="fa-solid fa-broom"></i> Deconvolución CLEAN
-          </button>
-          <button class="nav-tab-btn inactive-tab px-3 py-2 text-xs font-semibold rounded-t flex items-center gap-1.5 transition" data-tab="closure">
-            <i class="fa-solid fa-shield-halved"></i> Fase de Clausura
-          </button>
-          <button class="nav-tab-btn inactive-tab px-3 py-2 text-xs font-semibold rounded-t flex items-center gap-1.5 transition" data-tab="cli">
-            <i class="fa-solid fa-terminal"></i> Terminal CLI
-          </button>
-          <button class="nav-tab-btn inactive-tab px-3 py-2 text-xs font-semibold rounded-t flex items-center gap-1.5 transition" data-tab="treatise">
-            <i class="fa-solid fa-book-bookmark"></i> Tratado Teórico
-          </button>
-        </nav>
-
-        <!-- GitHub Repository Link -->
-        <div class="flex items-center gap-2">
-          <a href="https://github.com/lorenhey/open-radio-interferometer" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-white p-2 text-sm" title="Repositorio en GitHub">
-            <i class="fa-brands fa-github text-lg"></i>
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- Mobile Tabs (Horizontal Scroll) -->
-    <div class="md:hidden flex overflow-x-auto px-2 border-t border-slate-800 py-1 space-x-1 bg-slate-950">
-      <button class="nav-tab-btn active-tab px-2.5 py-1 text-xs whitespace-nowrap rounded" data-tab="synthesis">Síntesis (u,v)</button>
-      <button class="nav-tab-btn inactive-tab px-2.5 py-1 text-xs whitespace-nowrap rounded" data-tab="imaging">Imágenes DFT</button>
-      <button class="nav-tab-btn inactive-tab px-2.5 py-1 text-xs whitespace-nowrap rounded" data-tab="clean">CLEAN</button>
-      <button class="nav-tab-btn inactive-tab px-2.5 py-1 text-xs whitespace-nowrap rounded" data-tab="closure">Clausura</button>
-      <button class="nav-tab-btn inactive-tab px-2.5 py-1 text-xs whitespace-nowrap rounded" data-tab="cli">CLI</button>
-      <button class="nav-tab-btn inactive-tab px-2.5 py-1 text-xs whitespace-nowrap rounded" data-tab="treatise">Tratado</button>
-    </div>
-  </header>
-
-  <!-- Main Container -->
-  <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
-
-    <!-- TAB 1: APERTURE SYNTHESIS & (u, v) COVERAGE -->
-    <section id="tab-synthesis" class="tab-content space-y-6">
-      
-      <!-- Controls Bar -->
-      <div class="bg-slate-900 p-5 rounded-lg border border-slate-800 space-y-4">
-        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-          <div>
-            <h2 class="text-lg font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-satellite text-cyan-400"></i> Síntesis de Apertura por Rotación Terrestre
-            </h2>
-            <p class="text-xs text-slate-400 mt-0.5">
-              Simulación de cobertura del plano de frecuencias espaciales $(u, v)$ en kilolongitudes de onda ($k\lambda$).
-            </p>
-          </div>
-
-          <!-- Array Preset Selector -->
-          <div class="w-full lg:w-auto flex flex-wrap items-center gap-3">
-            <div>
-              <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Preset de Arreglo</label>
-              <select id="array-preset-select" class="bg-slate-800 border border-slate-700 text-xs text-white rounded px-3 py-1.5 focus:outline-none focus:border-cyan-500 w-full sm:w-64 font-mono"></select>
-            </div>
-            <div>
-              <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Frecuencia Observacional (MHz)</label>
-              <input type="number" id="input-freq-mhz" value="1420.4" step="10" class="w-28 bg-slate-800 border border-slate-700 rounded px-2.5 py-1 text-xs text-white font-mono focus:outline-none focus:border-cyan-500">
-            </div>
-          </div>
-        </div>
-
-        <!-- Synthesis Slider Parameters -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-3 border-t border-slate-800 text-xs">
-          <div>
-            <div class="flex justify-between mb-1">
-              <span class="text-slate-400 font-medium">Declinación del Objetivo ($\delta$):</span>
-              <span id="label-dec-val" class="font-mono text-cyan-400 font-bold">+15.0°</span>
-            </div>
-            <input type="range" id="slider-dec" min="-70" max="70" step="1" value="15" class="w-full">
-            <span class="text-[10px] text-slate-500">Controla la excentricidad de las elipses de síntesis ($b/a = \sin\delta$).</span>
-          </div>
-
-          <div>
-            <div class="flex justify-between mb-1">
-              <span class="text-slate-400 font-medium">Rango de Ángulo Horario ($\Delta H$ de seguimiento):</span>
-              <span id="label-ha-range-val" class="font-mono text-purple-400 font-bold">±4.0 h (8.0 h totales)</span>
-            </div>
-            <input type="range" id="slider-ha-range" min="0.5" max="6.0" step="0.5" value="4.0" class="w-full">
-            <span class="text-[10px] text-slate-500">Duración de la integración astronómica por rotación de la Tierra.</span>
-          </div>
-        </div>
+    <aside class="sidebar" aria-label="Índice del cuaderno">
+      <div class="sidebar-brand">
+        <p class="sidebar-title">open-radio-interferometer</p>
+        <p class="sidebar-version">v2.0.0 · Laboratorio abierto</p>
       </div>
 
-      <!-- Geometry & UV Visualizers Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
-        <!-- Left: Physical Array Layout (ENU Coordinates) -->
-        <div class="bg-slate-900 p-5 rounded-lg border border-slate-800 space-y-3">
-          <div class="flex justify-between items-center">
-            <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
-              <i class="fa-solid fa-map-location-dot text-cyan-400"></i> Geometría Física del Arreglo (Coordenadas ENU)
-            </h3>
-            <span class="text-[11px] text-slate-500 font-mono">Plano Local (m)</span>
-          </div>
-          <div id="array-map-container" class="w-full">
-            <!-- Dynamic Array SVG injected here -->
-          </div>
-          <p class="text-[11px] text-slate-400 leading-relaxed">
-            Posiciones de antena en metros en el marco local Este-Norte-Arriba (ENU). Las líneas de trazos representan las líneas de base físicas $\mathbf{b}_{pq} = \mathbf{r}_p - \mathbf{r}_q$.
-          </p>
-        </div>
+      <nav aria-label="Secciones">
+        <p class="toc-heading">Secciones</p>
+        <ol class="toc-list">
+          <li><a class="toc-link is-active" href="#sec-synthesis">1. Arreglo y plano (u, v)</a></li>
+          <li><a class="toc-link" href="#sec-imaging">2. Síntesis DFT y PSF</a></li>
+          <li><a class="toc-link" href="#sec-clean">3. Deconvolución CLEAN</a></li>
+          <li><a class="toc-link" href="#sec-closure">4. Fase de clausura</a></li>
+          <li><a class="toc-link" href="#sec-theory">5. Fundamentos y paquete Python</a></li>
+        </ol>
+      </nav>
 
-        <!-- Right: (u, v) Plane Coverage Plot -->
-        <div class="bg-slate-900 p-5 rounded-lg border border-slate-800 space-y-3">
-          <div class="flex justify-between items-center">
-            <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
-              <i class="fa-solid fa-arrows-to-circle text-purple-400"></i> Cobertura Sintetizada del Plano $(u, v)$
-            </h3>
-            <span class="text-[11px] text-slate-500 font-mono">Frecuencias Espaciales</span>
-          </div>
-          <div id="uv-plot-container" class="w-full">
-            <!-- Dynamic UV SVG injected here -->
-          </div>
-          <p class="text-[11px] text-slate-400 leading-relaxed">
-            Trayectorias elípticas en kilolongitudes de onda ($k\lambda$). Cada par de antenas genera simultáneamente un punto de visibilidad $(u, v)$ y su conjugada hermitiana $(-u, -v)$.
-          </p>
-        </div>
+      <div class="sidebar-status">
+        <p class="status-heading">Configuración activa</p>
+        <dl class="status-dl">
+          <dt>Arreglo</dt>
+          <dd id="sb-array">—</dd>
+          <dt>Frecuencia / Declinación</dt>
+          <dd><span id="sb-freq">—</span> · δ = <span id="sb-dec">—</span></dd>
+          <dt>Resolución (λ / B_max)</dt>
+          <dd id="sb-res">—</dd>
+          <dt>Modelo de cielo</dt>
+          <dd id="sb-sky">—</dd>
+        </dl>
       </div>
 
-      <!-- Synthesis Telemetry Metrics Bar -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div class="bg-slate-900 p-4 rounded-lg border border-slate-800">
-          <span class="text-[11px] text-slate-400 block">Resolución Angular Teórica</span>
-          <span id="metric-res-arcsec" class="text-xl font-bold font-mono text-cyan-400">--</span>
-          <span class="text-[10px] text-slate-500 block mt-0.5">$\theta \approx \lambda / B_{\max}$ (FWHM)</span>
-        </div>
-        <div class="bg-slate-900 p-4 rounded-lg border border-slate-800">
-          <span class="text-[11px] text-slate-400 block">Línea de Base Máxima</span>
-          <span id="metric-max-bl" class="text-xl font-bold font-mono text-purple-400">--</span>
-          <span class="text-[10px] text-slate-500 block mt-0.5">Radio exterior del plano (u,v)</span>
-        </div>
-        <div class="bg-slate-900 p-4 rounded-lg border border-slate-800">
-          <span class="text-[11px] text-slate-400 block">Líneas de Base Físicas</span>
-          <span id="metric-bl-count" class="text-xl font-bold font-mono text-amber-400">--</span>
-          <span class="text-[10px] text-slate-500 block mt-0.5">$N_{\text{ant}}(N_{\text{ant}}-1)/2$ pares</span>
-        </div>
-        <div class="bg-slate-900 p-4 rounded-lg border border-slate-800">
-          <span class="text-[11px] text-slate-400 block">Muestras de Visibilidad</span>
-          <span id="metric-uv-points" class="text-xl font-bold font-mono text-emerald-400">--</span>
-          <span class="text-[10px] text-slate-500 block mt-0.5">Puntos totales en el plano (u,v)</span>
-        </div>
+      <div class="sidebar-links">
+        <a href="https://github.com/lorenhey/open-radio-interferometer" target="_blank" rel="noopener noreferrer">Repositorio en GitHub</a>
+        <a href="https://github.com/lorenhey/open-radio-interferometer/blob/main/docs/CONVENTIONS.md" target="_blank" rel="noopener noreferrer">Convenciones (CONVENTIONS.md)</a>
+        <a href="https://github.com/lorenhey/open-radio-interferometer/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Dominio público (CC0 1.0)</a>
       </div>
-    </section>
+    </aside>
 
-    <!-- TAB 2: FOURIER IMAGING (DIRTY BEAM & DIRTY IMAGE) -->
-    <section id="tab-imaging" class="tab-content hidden space-y-6">
-      
-      <!-- Sky Model & Display Options Bar -->
-      <div class="bg-slate-900 p-5 rounded-lg border border-slate-800 space-y-4">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <div>
-            <h2 class="text-lg font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-braille text-cyan-400"></i> Síntesis de Fourier Directa (DFT) & Función de Dispersión
-            </h2>
-            <p id="sky-model-description" class="text-xs text-slate-400 mt-1 max-w-2xl">
-              Modelado de fuentes en el cielo y reconstrucción por transformada de Fourier inversa de las visibilidades muestreadas.
-            </p>
-          </div>
+    <main class="main-content">
+      <header class="doc-header">
+        <p class="doc-kicker">CUADERNO INTERACTIVO DE SÍNTESIS DE APERTURA · RECEPCIÓN PASIVA</p>
+        <h1>open-radio-interferometer</h1>
+        <p class="doc-lead">
+          Instrumento de cálculo y visualización directa del camino interferométrico:
+          geometría ENU de antenas, cobertura en el plano de frecuencias espaciales (<i>u</i>, <i>v</i>),
+          función de dispersión del haz (Dirty Beam), inversión discreta de Fourier (Dirty Image),
+          deconvolución Högbom CLEAN e invarianza de fase de clausura. Todos los cálculos se ejecutan
+          en el navegador con fórmulas explícitas y sin dependencias externas.
+        </p>
+      </header>
 
-          <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
-            <div>
-              <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Modelo de Cielo $I(l, m)$</label>
-              <select id="sky-model-select" class="bg-slate-800 border border-slate-700 text-xs text-white rounded px-3 py-1.5 focus:outline-none focus:border-cyan-500 font-mono"></select>
+      <!-- SECCIÓN 1: ARREGLO Y COBERTURA (u, v) -->
+      <section id="sec-synthesis" class="lab-section">
+        <h2>1. Geometría del arreglo y cobertura del plano (<i>u</i>, <i>v</i>)</h2>
+        <p class="section-intro" id="array-description">
+          Seleccioná un arreglo de antenas y los parámetros de seguimiento por rotación terrestre para
+          observar cómo las líneas de base físicas <b>b</b><sub><i>pq</i></sub> = <b>r</b><sub><i>p</i></sub> − <b>r</b><sub><i>q</i></sub>
+          barren trayectorias elípticas en kilolongitudes de onda (kλ).
+        </p>
+
+        <fieldset class="control-fieldset">
+          <legend>Parámetros de observación y seguimiento</legend>
+          <div class="control-grid">
+            <div class="control-row">
+              <label for="array-preset-select">Configuración del arreglo</label>
+              <select id="array-preset-select"></select>
+              <p class="control-help">Posiciones en el marco local Este–Norte–Arriba (ENU, en metros).</p>
             </div>
-            <div>
-              <label class="block text-[10px] uppercase font-bold text-slate-400 mb-1">Paleta Falso Color</label>
-              <select id="palette-select" class="bg-slate-800 border border-slate-700 text-xs text-white rounded px-3 py-1.5 focus:outline-none focus:border-cyan-500 font-mono">
-                <option value="inferno" selected>Inferno</option>
-                <option value="viridis">Viridis</option>
-                <option value="radio_glow">Radio Glow (Cyan)</option>
+
+            <div class="control-row">
+              <label for="input-freq-mhz">Frecuencia central ν [MHz]</label>
+              <input type="number" id="input-freq-mhz" value="1420.4" min="10" max="500000" step="10">
+              <p class="control-help">Determina λ = c / ν y la escala del plano (u, v) en kλ.</p>
+            </div>
+
+            <div class="control-row">
+              <div class="control-head">
+                <label for="slider-dec">Declinación del objetivo (δ)</label>
+                <output id="label-dec-val" for="slider-dec">+15.0°</output>
+              </div>
+              <input type="range" id="slider-dec" min="-70" max="70" step="1" value="15">
+              <p class="control-help">En arreglos Este–Oeste la relación de ejes de las elipses es b / a = |sin δ|.</p>
+            </div>
+
+            <div class="control-row">
+              <div class="control-head">
+                <label for="slider-ha-range">Semirrango de ángulo horario (ΔH)</label>
+                <output id="label-ha-range-val" for="slider-ha-range">±4.0 h (8.0 h totales)</output>
+              </div>
+              <input type="range" id="slider-ha-range" min="0.5" max="6.0" step="0.5" value="4.0">
+              <p class="control-help">Duración del seguimiento simétrico alrededor del tránsito meridiano (H = 0 h).</p>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="figure-pair">
+          <figure class="sci-figure">
+            <p class="sci-figure-title">Figura 1a. Planta del arreglo en coordenadas locales ENU</p>
+            <div id="array-map-container"></div>
+            <figcaption>
+              Escala 1:1 en metros (Este–Norte). Los segmentos tenues indican los pares físicos
+              <i>N</i>(<i>N</i> − 1)/2; pasá el cursor sobre cada estación para leer sus coordenadas exactas.
+            </figcaption>
+          </figure>
+
+          <figure class="sci-figure">
+            <p class="sci-figure-title">Figura 1b. Cobertura sintetizada del plano (<i>u</i>, <i>v</i>)</p>
+            <div id="uv-plot-container"></div>
+            <figcaption>
+              Transformación ecuatorial (Thompson, Moran &amp; Swenson, Ec. 4.1). Por ser real el brillo celeste
+              <i>I</i>(<i>l</i>, <i>m</i>), cada medición en (<i>u</i>, <i>v</i>) aporta su conjugada hermitiana en (−<i>u</i>, −<i>v</i>).
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <tbody id="synthesis-spec-body"></tbody>
+          </table>
+        </div>
+
+        <details class="data-details">
+          <summary id="antenna-coords-summary">Coordenadas locales ENU de las estaciones del arreglo activo</summary>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="num">#</th>
+                  <th>Estación</th>
+                  <th class="num">Este, E [m]</th>
+                  <th class="num">Norte, N [m]</th>
+                  <th class="num">Arriba, U [m]</th>
+                </tr>
+              </thead>
+              <tbody id="antenna-coords-body"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <!-- SECCIÓN 2: SÍNTESIS DFT Y DIRTY BEAM -->
+      <section id="sec-imaging" class="lab-section">
+        <h2>2. Modelo de cielo, Dirty Beam (PSF) y Dirty Image (DFT directa)</h2>
+        <p class="section-intro" id="sky-model-description">
+          Las visibilidades complejas <i>V</i>(<i>u</i>, <i>v</i>) se evalúan analíticamente sobre el muestreo
+          de la Sección 1 y se invierten mediante transformada discreta de Fourier directa (sin gridding).
+        </p>
+
+        <fieldset class="control-fieldset">
+          <legend>Modelo celeste y grilla de imagen</legend>
+          <div class="control-grid control-grid-3">
+            <div class="control-row">
+              <label for="sky-model-select">Modelo de brillo celeste I(l, m)</label>
+              <select id="sky-model-select"></select>
+            </div>
+
+            <div class="control-row">
+              <label for="palette-select">Escala de color de los mapas 2D</label>
+              <select id="palette-select">
+                <option value="inferno" selected>Inferno (perceptualmente uniforme)</option>
+                <option value="viridis">Viridis (perceptualmente uniforme)</option>
+                <option value="gray_inv">Grises invertido (carta de observatorio)</option>
               </select>
             </div>
-          </div>
-        </div>
 
-        <div class="pt-3 border-t border-slate-800">
-          <div class="flex justify-between text-xs mb-1">
-            <span class="text-slate-400 font-medium">Tamaño de Celda / Píxel (Escala de Imagen):</span>
-            <span id="label-cell-size-val" class="font-mono text-cyan-400 font-bold">1.20" / px</span>
-          </div>
-          <input type="range" id="slider-cell-size" min="0.3" max="3.0" step="0.1" value="1.2" class="w-full">
-        </div>
-      </div>
-
-      <!-- 2D Heatmaps Side-by-Side Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        
-        <!-- Dirty Beam (Point Spread Function) -->
-        <div class="bg-slate-900 p-5 rounded-lg border border-slate-800 space-y-3">
-          <div class="flex justify-between items-center">
-            <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
-              <i class="fa-solid fa-bullseye text-amber-400"></i> Dirty Beam $B(l, m)$ (Función de Punto Difuso, PSF)
-            </h3>
-            <span class="text-[11px] text-slate-500 font-mono">Normalizado (Pico = 1.0)</span>
-          </div>
-          <div class="relative bg-slate-950 rounded-lg p-2 border border-slate-800 flex items-center justify-center">
-            <canvas id="dirty-beam-canvas" class="heatmap-canvas rounded"></canvas>
-          </div>
-          <p class="text-[11px] text-slate-400">
-            Respuesta impulsional del arreglo. Las ondulaciones concéntricas representan lóbulos secundarios causados por huecos en el muestreo de $(u,v)$.
-          </p>
-        </div>
-
-        <!-- Dirty Image (Convolved Map) -->
-        <div class="bg-slate-900 p-5 rounded-lg border border-slate-800 space-y-3">
-          <div class="flex justify-between items-center">
-            <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
-              <i class="fa-solid fa-image text-cyan-400"></i> Dirty Image $I_D(l, m) = I(l, m) \otimes B(l, m)$
-            </h3>
-            <span class="text-[11px] text-slate-500 font-mono">Jy / beam</span>
-          </div>
-          <div class="relative bg-slate-950 rounded-lg p-2 border border-slate-800 flex items-center justify-center">
-            <canvas id="dirty-image-canvas" class="heatmap-canvas rounded"></canvas>
-          </div>
-          <p class="text-[11px] text-slate-400">
-            Imagen sucia resultante de la inversión directa de Fourier. El brillo real del cielo aparece convolucionado con el Dirty Beam.
-          </p>
-        </div>
-      </div>
-
-      <!-- 1D Sidelobe Slice Profile -->
-      <div class="bg-slate-900 p-5 rounded-lg border border-slate-800 space-y-3">
-        <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
-          <i class="fa-solid fa-chart-line text-purple-400"></i> Corte Transversal Central del Lóbulo Sintetizado ($m=0$ a lo largo de $l$)
-        </h3>
-        <div id="profile-1d-container" class="w-full">
-          <!-- Dynamic 1D Profile SVG injected here -->
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: HÖGBOM CLEAN DECONVOLUTION -->
-    <section id="tab-clean" class="tab-content hidden space-y-6">
-      
-      <!-- Clean Control Toolbar -->
-      <div class="bg-slate-900 p-5 rounded-lg border border-slate-800 space-y-4">
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div>
-            <h2 class="text-lg font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-broom text-cyan-400"></i> Algoritmo de Deconvolución Högbom CLEAN
-            </h2>
-            <p class="text-xs text-slate-400 mt-0.5">
-              Identificación iterativa de componentes puntuales en el mapa sucio y sustracción del lóbulo sintetizado.
-            </p>
-          </div>
-
-          <button id="run-clean-btn" class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-500 text-white rounded font-semibold text-xs transition shadow flex items-center gap-2">
-            <i class="fa-solid fa-play"></i> Ejecutar Högbom CLEAN
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-3 border-t border-slate-800 text-xs">
-          <div>
-            <div class="flex justify-between mb-1">
-              <span class="text-slate-400 font-medium">Ganancia de Bucle ($\gamma$ / Loop Gain):</span>
-              <span id="label-clean-gain-val" class="font-mono text-cyan-400 font-bold">γ = 0.10</span>
-            </div>
-            <input type="range" id="slider-clean-gain" min="0.05" max="0.30" step="0.05" value="0.10" class="w-full">
-            <span class="text-[10px] text-slate-500">Fracción del pico sustraída en cada iteración (un valor menor previene divergencia).</span>
-          </div>
-
-          <div>
-            <div class="flex justify-between mb-1">
-              <span class="text-slate-400 font-medium">Iteraciones Máximas:</span>
-              <span id="label-clean-iters-val" class="font-mono text-purple-400 font-bold">40 iteraciones</span>
-            </div>
-            <input type="range" id="slider-clean-iters" min="10" max="80" step="10" value="40" class="w-full">
-            <span class="text-[10px] text-slate-500">Límite de parada del bucle de sustracción de componentes.</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Clean Statistics -->
-      <div id="clean-stats-container"></div>
-
-      <!-- Deconvolution Maps (Residual vs Restored) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        
-        <!-- Residual Map -->
-        <div class="bg-slate-900 p-5 rounded-lg border border-slate-800 space-y-3">
-          <div class="flex justify-between items-center">
-            <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
-              <i class="fa-solid fa-water-ladder text-amber-400"></i> Mapa Residual $I_{\text{residual}}(l, m)$
-            </h3>
-            <span class="text-[11px] text-slate-500 font-mono">Fondo no modelado</span>
-          </div>
-          <div class="relative bg-slate-950 rounded-lg p-2 border border-slate-800 flex items-center justify-center">
-            <canvas id="residual-canvas" class="heatmap-canvas rounded"></canvas>
-          </div>
-          <p class="text-[11px] text-slate-400">
-            Residuo que queda tras sustraer los componentes puntuales convolucionados con el Dirty Beam. Debe converger a ruido uniforme.
-          </p>
-        </div>
-
-        <!-- Restored Clean Image -->
-        <div class="bg-slate-900 p-5 rounded-lg border border-slate-800 space-y-3">
-          <div class="flex justify-between items-center">
-            <h3 class="text-sm font-bold text-slate-200 flex items-center gap-2">
-              <i class="fa-solid fa-wand-magic-sparkles text-emerald-400"></i> Imagen Restaurada (Clean Map)
-            </h3>
-            <span class="text-[11px] text-slate-500 font-mono">Clean Beam Gaussiano</span>
-          </div>
-          <div class="relative bg-slate-950 rounded-lg p-2 border border-slate-800 flex items-center justify-center">
-            <canvas id="restored-canvas" class="heatmap-canvas rounded"></canvas>
-          </div>
-          <p class="text-[11px] text-slate-400">
-            Imagen astronómica final: componentes CLEAN reconvolucionados con un haz gaussiano ideal sin lóbulos secundarios, más el mapa residual.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: CLOSURE PHASE & CALIBRATION -->
-    <section id="tab-closure" class="tab-content hidden space-y-6">
-      <div class="bg-slate-900 p-6 rounded-lg border border-slate-800 space-y-6">
-        
-        <div class="border-b border-slate-800 pb-4">
-          <h2 class="text-xl font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-shield-halved text-cyan-400"></i> Invarianza de Fase de Clausura (Closure Phase)
-          </h2>
-          <p class="text-xs text-slate-400 mt-1">
-            Demostración analítica en un triángulo de 3 estaciones de cómo la suma de fases anula exactamente cualquier error instrumental o turbulencia atmosférica.
-          </p>
-        </div>
-
-        <!-- Interactive Antenna Phase Error Sliders -->
-        <div class="p-4 bg-slate-950 rounded-lg border border-slate-800 space-y-4">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">
-            Inyección de Errores de Fase por Antena ($\theta_p$ causados por cables, osciladores o ionosfera):
-          </h3>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
-            <div>
-              <div class="flex justify-between mb-1">
-                <span class="text-slate-400 font-mono">Error Antena 1 ($\theta_1$):</span>
-                <span id="label-phase-1-val" class="font-mono text-cyan-400 font-bold">+35°</span>
+            <div class="control-row">
+              <div class="control-head">
+                <label for="slider-cell-size">Tamaño de celda</label>
+                <output id="label-cell-size-val" for="slider-cell-size">2.50" / px</output>
               </div>
-              <input type="range" id="slider-phase-1" min="-180" max="180" step="5" value="35" class="w-full">
+              <input type="range" id="slider-cell-size" min="0.5" max="6.0" step="0.1" value="2.5">
+              <p id="cell-fov-help" class="control-help">Campo de visión: 162.5" × 162.5" (grilla 65×65).</p>
             </div>
+          </div>
+        </fieldset>
 
-            <div>
-              <div class="flex justify-between mb-1">
-                <span class="text-slate-400 font-mono">Error Antena 2 ($\theta_2$):</span>
-                <span id="label-phase-2-val" class="font-mono text-purple-400 font-bold">-50°</span>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Componente del modelo</th>
+                <th class="num">Flujo S [Jy]</th>
+                <th class="num">l ["]</th>
+                <th class="num">m ["]</th>
+                <th class="num">FWHM ["]</th>
+              </tr>
+            </thead>
+            <tbody id="sky-components-body"></tbody>
+          </table>
+        </div>
+
+        <div class="figure-pair">
+          <figure class="sci-figure">
+            <p class="sci-figure-title">Figura 2a. Dirty Beam <i>B</i>(<i>l</i>, <i>m</i>) (PSF)</p>
+            <div class="heatmap-frame">
+              <div class="heatmap-yaxis">
+                <span id="beam-y-top">+45"</span>
+                <span id="beam-y-mid">0"</span>
+                <span id="beam-y-bot">−45"</span>
               </div>
-              <input type="range" id="slider-phase-2" min="-180" max="180" step="5" value="-50" class="w-full">
-            </div>
-
-            <div>
-              <div class="flex justify-between mb-1">
-                <span class="text-slate-400 font-mono">Error Antena 3 ($\theta_3$):</span>
-                <span id="label-phase-3-val" class="font-mono text-amber-400 font-bold">+75°</span>
+              <div class="heatmap-canvas-wrap">
+                <canvas id="dirty-beam-canvas" class="heatmap-canvas"></canvas>
               </div>
-              <input type="range" id="slider-phase-3" min="-180" max="180" step="5" value="75" class="w-full">
+              <div class="heatmap-xaxis">
+                <span id="beam-x-left">−45"</span>
+                <span id="beam-x-mid">0"</span>
+                <span id="beam-x-right">+45"</span>
+              </div>
+            </div>
+            <div class="colorbar-block">
+              <canvas id="dirty-beam-colorbar" class="colorbar-canvas"></canvas>
+              <div id="dirty-beam-meta" class="colorbar-meta"></div>
+            </div>
+            <p id="dirty-beam-readout" class="cursor-readout">Desplazá el cursor sobre el mapa para leer (l, m) e intensidad.</p>
+            <figcaption>
+              Respuesta impulsional del muestreo (<i>u</i>, <i>v</i>). Los huecos en cobertura generan lóbulos secundarios.
+            </figcaption>
+          </figure>
+
+          <figure class="sci-figure">
+            <p class="sci-figure-title">Figura 2b. Dirty Image <i>I</i><sub>D</sub>(<i>l</i>, <i>m</i>) = <i>I</i> ⊗ <i>B</i></p>
+            <div class="heatmap-frame">
+              <div class="heatmap-yaxis">
+                <span id="image-y-top">+45"</span>
+                <span id="image-y-mid">0"</span>
+                <span id="image-y-bot">−45"</span>
+              </div>
+              <div class="heatmap-canvas-wrap">
+                <canvas id="dirty-image-canvas" class="heatmap-canvas"></canvas>
+              </div>
+              <div class="heatmap-xaxis">
+                <span id="image-x-left">−45"</span>
+                <span id="image-x-mid">0"</span>
+                <span id="image-x-right">+45"</span>
+              </div>
+            </div>
+            <div class="colorbar-block">
+              <canvas id="dirty-image-colorbar" class="colorbar-canvas"></canvas>
+              <div id="dirty-image-meta" class="colorbar-meta"></div>
+            </div>
+            <p id="dirty-image-readout" class="cursor-readout">Desplazá el cursor sobre el mapa para leer (l, m) e intensidad.</p>
+            <figcaption>
+              Reconstrucción lineal directa sin deconvolución. Eje horizontal: <i>l</i> ["]; eje vertical: <i>m</i> ["].
+            </figcaption>
+          </figure>
+        </div>
+
+        <figure class="sci-figure">
+          <p class="sci-figure-title">Figura 2c. Corte transversal central del Dirty Beam (<i>m</i> = 0")</p>
+          <div id="profile-1d-container"></div>
+          <figcaption>
+            Perfil unidimensional del haz sintetizado a lo largo de <i>l</i>. La línea punteada marca el mayor lóbulo secundario fuera del haz principal.
+          </figcaption>
+        </figure>
+      </section>
+
+      <!-- SECCIÓN 3: DECONVOLUCIÓN HÖGBOM CLEAN -->
+      <section id="sec-clean" class="lab-section">
+        <h2>3. Deconvolución iterativa Högbom CLEAN</h2>
+        <p class="section-intro">
+          En cada iteración se localiza el máximo en el mapa residual, se registra un componente puntual de flujo
+          γ · pico y se sustrae el Dirty Beam desplazado. Al concluir, los componentes se convolucionan con un
+          haz gaussiano limpio ajustado al ancho central del PSF y se suman al residuo.
+        </p>
+
+        <fieldset class="control-fieldset">
+          <legend>Parámetros del bucle CLEAN</legend>
+          <div class="control-grid control-grid-3">
+            <div class="control-row">
+              <div class="control-head">
+                <label for="slider-clean-gain">Ganancia de bucle (γ)</label>
+                <output id="label-clean-gain-val" for="slider-clean-gain">γ = 0.10</output>
+              </div>
+              <input type="range" id="slider-clean-gain" min="0.05" max="0.30" step="0.05" value="0.10">
+              <p class="control-help">Fracción del pico sustraída por paso (0.05–0.20 suele ser estable).</p>
+            </div>
+
+            <div class="control-row">
+              <div class="control-head">
+                <label for="slider-clean-iters">Iteraciones máximas</label>
+                <output id="label-clean-iters-val" for="slider-clean-iters">60 iter.</output>
+              </div>
+              <input type="range" id="slider-clean-iters" min="10" max="120" step="10" value="60">
+              <p class="control-help">Límite superior del bucle de sustracción.</p>
+            </div>
+
+            <div class="control-row">
+              <div class="control-head">
+                <label for="slider-clean-thresh">Umbral de parada</label>
+                <output id="label-clean-thresh-val" for="slider-clean-thresh">5% del pico</output>
+              </div>
+              <input type="range" id="slider-clean-thresh" min="0.01" max="0.15" step="0.01" value="0.05">
+              <p class="control-help">Detiene el bucle si el residuo cae debajo de esta fracción del pico inicial.</p>
             </div>
           </div>
-        </div>
 
-        <!-- Closure Phase Mathematical Proof Container -->
-        <div id="closure-phase-results">
-          <!-- Dynamic results injected here -->
-        </div>
-
-        <!-- Rigorous Mathematical Proof Box -->
-        <div class="p-5 bg-slate-950 rounded-lg border border-slate-800 text-xs text-slate-300 space-y-3">
-          <h4 class="font-bold text-cyan-400 text-sm">Demostración Analítica del Teorema de Clausura (Jennison, 1958):</h4>
-          <p>
-            Sea la visibilidad observada entre las estaciones $p$ y $q$ modelada con errores de ganancia compleja de estación $g_p = A_p e^{i\theta_p}$:
-          </p>
-          <div class="p-2.5 bg-slate-900 rounded font-mono text-[11px] text-center border border-slate-800">
-            $$V_{pq}^{\text{obs}} = g_p g_q^* \, V_{pq}^{\text{true}} = A_p A_q \, V_{pq}^{\text{true}} \, e^{i (\theta_p - \theta_q)}$$
+          <div class="action-bar">
+            <button type="button" id="run-clean-btn" class="btn-primary">Ejecutar Högbom CLEAN</button>
+            <p class="note-inline">Ajustá los deslizadores y ejecutá el algoritmo para recalcular residuo y restauración.</p>
           </div>
-          <p>
-            Al multiplicar cíclicamente las visibilidades complejas en un bucle cerrado de tres antenas ($1 \to 2 \to 3 \to 1$), se define el bispectro interferométrico:
-          </p>
-          <div class="p-2.5 bg-slate-900 rounded font-mono text-[11px] text-center border border-slate-800">
-            $$\Phi_{123} = \arg(V_{12}^{\text{obs}} \cdot V_{23}^{\text{obs}} \cdot V_{31}^{\text{obs}}) = \phi_{12}^{\text{obs}} + \phi_{23}^{\text{obs}} + \phi_{31}^{\text{obs}}$$
-          </div>
-          <div class="p-2.5 bg-slate-900 rounded font-mono text-[11px] text-center border border-slate-800">
-            $$\Phi_{123} = (\phi_{12}^{\text{true}} + \theta_1 - \theta_2) + (\phi_{23}^{\text{true}} + \theta_2 - \theta_3) + (\phi_{31}^{\text{true}} + \theta_3 - \theta_1) \equiv \phi_{12}^{\text{true}} + \phi_{23}^{\text{true}} + \phi_{31}^{\text{true}}$$
-          </div>
-          <p class="text-slate-400">
-            Los errores de fase individuales de estación se cancelan idénticamente por pares telescópicos ($\theta_1 - \theta_1 = 0$, etc.). Este principio constituye la base matemática de la autocalibración y de la obtención de imágenes en interferometría de muy larga base (VLBI / Event Horizon Telescope).
-          </p>
-        </div>
-      </div>
-    </section>
+        </fieldset>
 
-    <!-- TAB 5: IN-BROWSER WEB CLI (ORI) -->
-    <section id="tab-cli" class="tab-content hidden space-y-4">
-      <div class="bg-slate-900 p-6 rounded-lg border border-slate-800 space-y-4">
-        
-        <div class="flex justify-between items-center border-b border-slate-800 pb-3">
-          <h2 class="text-lg font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-terminal text-cyan-400"></i> Consola CLI de open-radio-interferometer (ori)
-          </h2>
-          <span class="text-xs font-mono text-slate-500">Bash / Click Emulator</span>
+        <div class="table-wrap">
+          <table class="data-table">
+            <tbody id="clean-spec-body"></tbody>
+          </table>
         </div>
 
-        <div class="bg-slate-950 rounded-lg border border-slate-800 p-4 font-mono text-xs flex flex-col h-96 shadow-inner">
-          <div id="cli-terminal-output" class="flex-grow overflow-y-auto space-y-1 pr-2">
-            <!-- Output lines injected here -->
-          </div>
-          <div class="flex items-center gap-2 pt-2 border-t border-slate-800/80 mt-2">
-            <span class="text-cyan-400 font-bold">$</span>
-            <input type="text" id="cli-terminal-input" placeholder="Escribí un comando (ej: help, ori demo, list, ori array vla_c, ori closure)..." class="flex-grow bg-transparent text-slate-100 focus:outline-none text-xs">
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 6: THEORETICAL TREATISE -->
-    <section id="tab-treatise" class="tab-content hidden space-y-6">
-      <div class="bg-slate-900 p-6 rounded-lg border border-slate-800 space-y-6 text-sm text-slate-300 leading-relaxed">
-        
-        <div class="border-b border-slate-800 pb-4">
-          <h2 class="text-2xl font-bold text-white flex items-center gap-3">
-            <i class="fa-solid fa-atom text-cyan-400"></i> Fundamentos Físicos de Radiointerferometría & Síntesis de Apertura
-          </h2>
-          <p class="text-xs text-slate-400 mt-1 font-mono">
-            Tratado analítico de teoría de coherencia espacial, transformaciones UVW y correlación FX.
-          </p>
-        </div>
-
-        <article class="space-y-6">
-          <section class="space-y-2">
-            <h3 class="text-lg font-bold text-cyan-400">1. Teorema de Van Cittert-Zernike</h3>
-            <p>
-              Para una fuente radioastronómica espacialmente incoherente en campo lejano, la correlación mutua (función de coherencia espacial o <em>visibilidad compleja</em> $V$) entre los campos electromagnéticos muestreados por dos antenas separadas por una línea de base $(u, v)$ en unidades de la longitud de onda observacional $\lambda$ es la transformada bidimensional de Fourier de la distribución de brillo celeste $I(l, m)$:
-            </p>
-            <div class="p-3 bg-slate-950 rounded font-mono text-xs border border-slate-800 text-center">
-              $$V(u, v) = \iint_{\text{cielo}} I(l, m) \, e^{+2\pi i (ul + vm)} \, \frac{dl \, dm}{\sqrt{1 - l^2 - m^2}}$$
+        <div class="figure-pair">
+          <figure class="sci-figure">
+            <p class="sci-figure-title">Figura 3a. Mapa residual <i>I</i><sub>res</sub>(<i>l</i>, <i>m</i>)</p>
+            <div class="heatmap-frame">
+              <div class="heatmap-yaxis">
+                <span id="residual-y-top">+45"</span>
+                <span id="residual-y-mid">0"</span>
+                <span id="residual-y-bot">−45"</span>
+              </div>
+              <div class="heatmap-canvas-wrap">
+                <canvas id="residual-canvas" class="heatmap-canvas"></canvas>
+              </div>
+              <div class="heatmap-xaxis">
+                <span id="residual-x-left">−45"</span>
+                <span id="residual-x-mid">0"</span>
+                <span id="residual-x-right">+45"</span>
+              </div>
             </div>
-            <p>
-              Donde $(l, m)$ son los cosenos directores relativos al centro de fase de seguimiento ($\mathbf{s}_0$). Para campos visuales angulares moderados ($l^2 + m^2 \ll 1$), el denominador es la unidad y la relación es exactamente una transformada de Fourier bidimensional clásica.
-            </p>
-          </section>
-
-          <section class="space-y-2">
-            <h3 class="text-lg font-bold text-cyan-400">2. El Teorema de Muestreo Incompleto y la Convolución del Haz</h3>
-            <p>
-              Un interferómetro no muestrea continuamente todo el plano $(u, v)$, sino únicamente una función de muestreo discreta $S(u, v) = \sum_k \delta(u - u_k, v - v_k)$. La visibilidad medida es $V_{\text{obs}}(u, v) = V(u, v) \cdot S(u, v)$.
-            </p>
-            <p>
-              Por el teorema de convolución de Fourier, la transformada inversa de $V_{\text{obs}}$ no recupera el cielo verdadero $I(l, m)$, sino la <strong>Dirty Image</strong> $I_D(l, m)$, que resulta de la convolución del cielo con el <strong>Dirty Beam</strong> (Point Spread Function, PSF):
-            </p>
-            <div class="p-3 bg-slate-950 rounded font-mono text-xs border border-slate-800 text-center">
-              $$I_D(l, m) = I(l, m) \otimes B(l, m) \quad \text{donde} \quad B(l, m) = \mathcal{F}^{-1}\{S(u, v)\}$$
+            <div class="colorbar-block">
+              <canvas id="residual-colorbar" class="colorbar-canvas"></canvas>
+              <div id="residual-meta" class="colorbar-meta"></div>
             </div>
-          </section>
+            <p id="residual-readout" class="cursor-readout">Desplazá el cursor sobre el mapa para leer (l, m) e intensidad.</p>
+            <figcaption>
+              Señal remanente tras sustraer los componentes CLEAN convolucionados con el Dirty Beam.
+            </figcaption>
+          </figure>
 
-          <section class="space-y-2">
-            <h3 class="text-lg font-bold text-cyan-400">3. Arquitectura del Correlador FX vs XF</h3>
-            <p>
-              La correlación de voltajes entre pares de antenas puede realizarse en dos dominios:
-            </p>
-            <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-300">
-              <li><strong>Correlador XF:</strong> Multiplica en el dominio temporal $X(t) \cdot Y(t - \tau)$ para una grilla de retardos (Cross-correlation, X) y luego aplica una transformada de Fourier temporal (F) para derivar el espectro cruzado. La complejidad escala como $\mathcal{O}(N_{\text{bl}} \cdot N_{\tau} \cdot B)$.</li>
-              <li><strong>Correlador FX (Moderno):</strong> Aplica primero una FFT a cada canal de antena individualmente (F) y luego multiplica las frecuencias correspondientes (X). Reduce drásticamente la potencia de cómputo para arreglos con muchas antenas ($N_{\text{ant}} > 10$), escalando como $\mathcal{O}(N_{\text{ant}} \log N_{\text{chan}} + N_{\text{ant}}^2 N_{\text{chan}})$.</li>
-            </ul>
-          </section>
-
-          <section class="space-y-2">
-            <h3 class="text-lg font-bold text-cyan-400">4. Formalismo RIME de Hamaker-Bregman-Sault</h3>
-            <p>
-              La ecuación de medición en radiointerferometría (RIME) modela la matriz de visibilidad de coherencia polarimétrica $2 \times 2$ mediante la cadena de matrices de Jones:
-            </p>
-            <div class="p-3 bg-slate-950 rounded font-mono text-xs border border-slate-800 text-center">
-              $$\mathbf{V}_{pq} = \mathbf{J}_p \left( \iint \mathbf{B}(l, m) \, e^{+2\pi i (ul + vm)} \, dl \, dm \right) \mathbf{J}_q^H$$
+          <figure class="sci-figure">
+            <p class="sci-figure-title">Figura 3b. Imagen restaurada (Clean Map)</p>
+            <div class="heatmap-frame">
+              <div class="heatmap-yaxis">
+                <span id="restored-y-top">+45"</span>
+                <span id="restored-y-mid">0"</span>
+                <span id="restored-y-bot">−45"</span>
+              </div>
+              <div class="heatmap-canvas-wrap">
+                <canvas id="restored-canvas" class="heatmap-canvas"></canvas>
+              </div>
+              <div class="heatmap-xaxis">
+                <span id="restored-x-left">−45"</span>
+                <span id="restored-x-mid">0"</span>
+                <span id="restored-x-right">+45"</span>
+              </div>
             </div>
-            <p>
-              Donde $\mathbf{J}_p = \mathbf{G}_p \mathbf{D}_p \mathbf{P}_p \mathbf{E}_p$ descompone los efectos físicos de ganancia compleja ($\mathbf{G}$), fuga de polarización instrumental ($\mathbf{D}$), rotación de Faraday y paralaje ($\mathbf{P}$) y patrón del haz de antena ($\mathbf{E}$).
-            </p>
-          </section>
-        </article>
-      </div>
-    </section>
+            <div class="colorbar-block">
+              <canvas id="restored-colorbar" class="colorbar-canvas"></canvas>
+              <div id="restored-meta" class="colorbar-meta"></div>
+            </div>
+            <p id="restored-readout" class="cursor-readout">Desplazá el cursor sobre el mapa para leer (l, m) e intensidad.</p>
+            <figcaption>
+              Componentes CLEAN reconvolucionados con el haz gaussiano limpio más el mapa residual.
+            </figcaption>
+          </figure>
+        </div>
 
-  </main>
+        <details class="data-details">
+          <summary id="clean-components-summary">Tabla de componentes CLEAN acumulados por celda</summary>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="num">#</th>
+                  <th class="num">l ["]</th>
+                  <th class="num">m ["]</th>
+                  <th class="num">Flujo acumulado [Jy]</th>
+                  <th class="num">Iteraciones en celda</th>
+                </tr>
+              </thead>
+              <tbody id="clean-components-body"></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
 
-  <!-- Footer -->
-  <footer class="bg-slate-900 border-t border-slate-800 py-4 mt-auto">
-    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-2">
-      <div>
-        <span>Desarrollado por <a href="https://github.com/lorenhey" target="_blank" class="text-cyan-400 hover:underline font-semibold">Lorenzo Pérez (lorenhey)</a></span>
-        <span class="mx-2">•</span>
-        <span>Licencia MIT</span>
-      </div>
-      <div class="font-mono text-[11px]">
-        Radio Interferometry & Aperture Synthesis Workbench
-      </div>
-    </div>
-  </footer>
+      <!-- SECCIÓN 4: FASE DE CLAUSURA -->
+      <section id="sec-closure" class="lab-section">
+        <h2>4. Invarianza de fase de clausura (Closure Phase)</h2>
+        <p class="section-intro">
+          Errores de fase locales por antena θ<sub><i>p</i></sub> (deriva de oscilador local, retardo de cableado
+          o turbulencia atmosférica) corrompen la fase de cada línea de base individual, pero se cancelan de forma
+          idéntica al sumar cíclicamente las fases sobre cualquier triángulo cerrado de tres estaciones.
+        </p>
 
-  <!-- Application Scripts -->
+        <fieldset class="control-fieldset">
+          <legend>Inyección de errores instrumentales de fase por estación</legend>
+          <div class="control-grid control-grid-3">
+            <div class="control-row">
+              <div class="control-head">
+                <label id="label-phase-1-name" for="slider-phase-1">Error de fase estación 1 (θ₁):</label>
+                <output id="label-phase-1-val" for="slider-phase-1">+35°</output>
+              </div>
+              <input type="range" id="slider-phase-1" min="-180" max="180" step="5" value="35">
+            </div>
+
+            <div class="control-row">
+              <div class="control-head">
+                <label id="label-phase-2-name" for="slider-phase-2">Error de fase estación 2 (θ₂):</label>
+                <output id="label-phase-2-val" for="slider-phase-2">−50°</output>
+              </div>
+              <input type="range" id="slider-phase-2" min="-180" max="180" step="5" value="-50">
+            </div>
+
+            <div class="control-row">
+              <div class="control-head">
+                <label id="label-phase-3-name" for="slider-phase-3">Error de fase estación 3 (θ₃):</label>
+                <output id="label-phase-3-val" for="slider-phase-3">+75°</output>
+              </div>
+              <input type="range" id="slider-phase-3" min="-180" max="180" step="5" value="75">
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Línea de base</th>
+                <th class="num">(u, v) [kλ]</th>
+                <th class="num">|V| [Jy]</th>
+                <th class="num">φ verdadera</th>
+                <th class="num">Perturbación (θ<sub>p</sub> − θ<sub>q</sub>)</th>
+                <th class="num">φ observada</th>
+              </tr>
+            </thead>
+            <tbody id="closure-table-body"></tbody>
+          </table>
+        </div>
+
+        <p id="closure-summary-note" class="closure-note"></p>
+
+        <h3>Demostración analítica (Jennison, 1958)</h3>
+        <p>
+          Si cada antena <i>p</i> introduce una ganancia compleja <i>g</i><sub><i>p</i></sub> = <i>A</i><sub><i>p</i></sub> e<sup>iθ<sub><i>p</i></sub></sup>,
+          la visibilidad medida sobre la línea de base (<i>p</i>, <i>q</i>) es:
+        </p>
+        <div class="eq-block">
+          <span class="math-var">V</span><sub><i>pq</i></sub><sup>obs</sup> =
+          <span class="math-var">g</span><sub><i>p</i></sub> <span class="math-var">g</span><sub><i>q</i></sub>* <span class="math-var">V</span><sub><i>pq</i></sub><sup>true</sup> =
+          <span class="math-var">A</span><sub><i>p</i></sub> <span class="math-var">A</span><sub><i>q</i></sub> <span class="math-var">V</span><sub><i>pq</i></sub><sup>true</sup> e<sup>i(θ<sub><i>p</i></sub> − θ<sub><i>q</i></sub>)</sup>
+        </div>
+        <p>
+          Al formar el producto triple (bispectro) sobre el triángulo cerrado 1 → 2 → 3 → 1, la fase resultante
+          cancela exactamente los términos de estación:
+        </p>
+        <div class="eq-block">
+          Φ<sub>123</sub> = arg(<span class="math-var">V</span><sub>12</sub><sup>obs</sup> · <span class="math-var">V</span><sub>23</sub><sup>obs</sup> · <span class="math-var">V</span><sub>31</sub><sup>obs</sup>) =
+          (φ<sub>12</sub><sup>true</sup> + θ<sub>1</sub> − θ<sub>2</sub>) +
+          (φ<sub>23</sub><sup>true</sup> + θ<sub>2</sub> − θ<sub>3</sub>) +
+          (φ<sub>31</sub><sup>true</sup> + θ<sub>3</sub> − θ<sub>1</sub>)
+          ≡ φ<sub>12</sub><sup>true</sup> + φ<sub>23</sub><sup>true</sup> + φ<sub>31</sub><sup>true</sup>
+        </div>
+      </section>
+
+      <!-- SECCIÓN 5: FUNDAMENTOS Y PAQUETE PYTHON -->
+      <section id="sec-theory" class="lab-section">
+        <h2>5. Fundamentos físicos, convenciones y paquete Python</h2>
+
+        <h3>5.1 Teorema de Van Cittert–Zernike y convención de signo</h3>
+        <p>
+          Para radiación espacialmente incoherente en campo lejano, la coherencia mutua o visibilidad compleja
+          <i>V</i>(<i>u</i>, <i>v</i>) se relaciona con la distribución de brillo celeste <i>I</i>(<i>l</i>, <i>m</i>) mediante
+          una transformada de Fourier bidimensional (siguiendo la convención documentada en
+          <a href="https://github.com/lorenhey/open-radio-interferometer/blob/main/docs/CONVENTIONS.md" target="_blank" rel="noopener noreferrer">docs/CONVENTIONS.md</a>):
+        </p>
+        <div class="eq-block">
+          <span class="math-var">V</span>(<span class="math-var">u</span>, <span class="math-var">v</span>) =
+          ∬ <span class="math-var">I</span>(<span class="math-var">l</span>, <span class="math-var">m</span>)
+          e<sup>+2πi(<span class="math-var">ul</span> + <span class="math-var">vm</span>)</sup>
+          <span class="eq-frac">
+            <span class="eq-frac-num">d<i>l</i> d<i>m</i></span>
+            <span class="eq-frac-den">√(1 − <i>l</i><sup>2</sup> − <i>m</i><sup>2</sup>)</span>
+          </span>
+        </div>
+        <p>
+          En campos pequeños (<i>l</i><sup>2</sup> + <i>m</i><sup>2</sup> ≪ 1), el factor geométrico tiende a 1.
+          Como un interferómetro muestrea únicamente un conjunto discreto <i>S</i>(<i>u</i>, <i>v</i>), la inversión directa produce
+          la convolución del cielo real con el Dirty Beam:
+        </p>
+        <div class="eq-block">
+          <span class="math-var">I</span><sub>D</sub>(<span class="math-var">l</span>, <span class="math-var">m</span>) =
+          <span class="math-var">I</span>(<span class="math-var">l</span>, <span class="math-var">m</span>) ⊗ <span class="math-var">B</span>(<span class="math-var">l</span>, <span class="math-var">m</span>),
+          &nbsp;&nbsp;con&nbsp;&nbsp;
+          <span class="math-var">B</span>(<span class="math-var">l</span>, <span class="math-var">m</span>) = ℱ<sup>−1</sup>{<span class="math-var">S</span>(<span class="math-var">u</span>, <span class="math-var">v</span>)}
+        </div>
+
+        <h3>5.2 Correlación FX vs. XF y ecuación de medición (RIME)</h3>
+        <ul class="plain-list">
+          <li>
+            <strong>Correlador XF:</strong> calcula primero la correlación cruzada temporal en una grilla de retardos
+            y aplica luego la FFT por línea de base; su costo crece con el número de pares <i>N</i><sub>bl</sub> y de canales de retardo.
+          </li>
+          <li>
+            <strong>Correlador FX:</strong> canaliza primero cada corriente de voltajes por antena con FFT (<i>F</i>) y
+            multiplica luego los espectros por par de antenas (<i>X</i>), reduciendo el costo de canalización a <i>O</i>(<i>N</i><sub>ant</sub> log <i>N</i><sub>ch</sub>).
+            El paquete Python incluye un canalizador FFT y un correlador FX explícito en <code>src/open_radio_interferometer/processing/</code>.
+          </li>
+          <li>
+            <strong>Formalismo RIME (Hamaker–Bregman–Sault):</strong> expresa los efectos instrumentales y propagativos
+            como matrices de Jones 2 × 2 aplicadas sobre la coherencia intrínseca:
+          </li>
+        </ul>
+        <div class="eq-block">
+          <span class="math-vec">V</span><sub><i>pq</i></sub> =
+          <span class="math-vec">J</span><sub><i>p</i></sub>
+          ( ∬ <span class="math-vec">B</span>(<i>l</i>, <i>m</i>) e<sup>+2πi(<i>ul</i> + <i>vm</i>)</sup> d<i>l</i> d<i>m</i> )
+          <span class="math-vec">J</span><sub><i>q</i></sub><sup>H</sup>,
+          &nbsp;&nbsp;donde&nbsp;&nbsp;
+          <span class="math-vec">J</span><sub><i>p</i></sub> =
+          <span class="math-vec">G</span><sub><i>p</i></sub> <span class="math-vec">D</span><sub><i>p</i></sub> <span class="math-vec">P</span><sub><i>p</i></sub> <span class="math-vec">E</span><sub><i>p</i></sub>
+        </div>
+
+        <h3>5.3 Paquete Python y línea de comandos real</h3>
+        <p>
+          Además de esta interfaz estática de síntesis, el repositorio provee una librería en Python
+          con transformaciones ITRS/WGS84 vía <code>astropy</code>, ingestión de voltajes crudos, canalizador FFT,
+          correlador FX, calibración iterativa de ganancias (<code>solve_gains</code>), fase de clausura,
+          imager DFT directo y Högbom CLEAN. La CLI instalada expone actualmente el flujo demostrativo completo:
+        </p>
+        <pre class="code-block">git clone https://github.com/lorenhey/open-radio-interferometer.git
+cd open-radio-interferometer
+uv pip install -e .
+ori demo</pre>
+      </section>
+
+      <footer class="doc-footer">
+        <p>
+          <strong>open-radio-interferometer</strong> — Proyecto mantenido en
+          <a href="https://github.com/lorenhey/open-radio-interferometer" target="_blank" rel="noopener noreferrer">github.com/lorenhey/open-radio-interferometer</a>.
+        </p>
+        <p>
+          <strong>Public Domain — CC0 1.0 Universal:</strong> todo el código original del repositorio, la documentación
+          y esta aplicación web sin dependencias externas se dedican al dominio público bajo
+          <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal</a>
+          (texto legal íntegro en <a href="https://github.com/lorenhey/open-radio-interferometer/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>).
+          Las dependencias externas de Python instaladas mediante <code>pip</code>/<code>uv</code> conservan sus licencias originales.
+        </p>
+      </footer>
+    </main>
+
+  </div>
+
   <script src="js/interferometer-engine.js"></script>
   <script src="js/array-presets.js"></script>
   <script src="js/sky-models.js"></script>
   <script src="js/renderer.js"></script>
-  <script src="js/cli-emulator.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
