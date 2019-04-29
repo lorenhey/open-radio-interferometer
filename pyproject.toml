@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "open-radio-interferometer"
-version = "2.0.0"
-description = "A transparent, end-to-end radio interferometer laboratory: aperture synthesis, FX correlation, UVW transformations, and imaging."
+version = "0.8.0"
+description = "Herramientas en Python para simulación de radiointerferometría, correlación FX, calibración de ganancias e imágenes DFT/CLEAN. / Python tools for radio interferometry simulation, FX correlation, gain calibration, and DFT/CLEAN imaging."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"

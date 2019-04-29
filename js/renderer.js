@@ -74,7 +74,8 @@ const Renderer = (() => {
   /**
    * Renderiza la geometría física del arreglo en coordenadas ENU (escala 1:1).
    */
-  function renderArrayMap(container, array) {
+  function renderArrayMap(container, array, lang = 'es') {
+    const isEn = lang === 'en';
     if (!container || !array || !array.antennas) return;
 
     const width = 420;
@@ -189,7 +190,7 @@ const Renderer = (() => {
     const scaleMeters = maxSpan * (scalePx / plotSize);
 
     container.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="Mapa de posiciones de antenas en coordenadas locales ENU">
+      <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="${isEn ? 'Antenna layout map in local ENU coordinates' : 'Mapa de posiciones de antenas en coordenadas locales ENU'}">
         <rect x="${margin.left}" y="${margin.top}" width="${plotSize}" height="${plotSize}" fill="var(--plot-bg)" stroke="var(--rule-strong)" stroke-width="1" />
         ${gridSvg}
         ${baselinesSvg}
@@ -205,8 +206,8 @@ const Renderer = (() => {
         </g>
 
         <!-- Títulos de ejes -->
-        <text x="${margin.left + plotSize / 2}" y="${height - 8}" fill="var(--ink)" font-size="11" font-family="Georgia, serif" text-anchor="middle">Este, E [m]</text>
-        <text x="14" y="${margin.top + plotSize / 2}" fill="var(--ink)" font-size="11" font-family="Georgia, serif" text-anchor="middle" transform="rotate(-90, 14, ${margin.top + plotSize / 2})">Norte, N [m]</text>
+        <text x="${margin.left + plotSize / 2}" y="${height - 8}" fill="var(--ink)" font-size="11" font-family="Georgia, serif" text-anchor="middle">${isEn ? 'East, E [m]' : 'Este, E [m]'}</text>
+        <text x="14" y="${margin.top + plotSize / 2}" fill="var(--ink)" font-size="11" font-family="Georgia, serif" text-anchor="middle" transform="rotate(-90, 14, ${margin.top + plotSize / 2})">${isEn ? 'North, N [m]' : 'Norte, N [m]'}</text>
       </svg>
     `;
   }
@@ -214,7 +215,8 @@ const Renderer = (() => {
   /**
    * Renderiza la cobertura del plano de frecuencias espaciales (u, v) en kλ.
    */
-  function renderUVCoverage(container, uvData) {
+  function renderUVCoverage(container, uvData, lang = 'es') {
+    const isEn = lang === 'en';
     if (!container || !uvData || !uvData.uvPoints) return;
 
     const width = 420;
@@ -275,7 +277,7 @@ const Renderer = (() => {
     }
 
     container.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="Cobertura del plano (u, v) en kilolongitudes de onda">
+      <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="${isEn ? '(u, v) plane coverage in kilolambda' : 'Cobertura del plano (u, v) en kilolongitudes de onda'}">
         <defs>
           <clipPath id="uv-plot-clip">
             <rect x="${margin.left}" y="${margin.top}" width="${plotSize}" height="${plotSize}" />
@@ -297,7 +299,7 @@ const Renderer = (() => {
       </svg>
       <div class="plot-legend">
         <span><i class="swatch swatch-primary"></i> V(u, v)</span>
-        <span><i class="swatch swatch-secondary"></i> V*(−u, −v) conjugada hermitiana</span>
+        <span><i class="swatch swatch-secondary"></i> V*(−u, −v) ${isEn ? 'Hermitian conjugate' : 'conjugada hermitiana'}</span>
       </div>
     `;
   }
@@ -365,7 +367,8 @@ const Renderer = (() => {
   /**
    * Renderiza el corte 1D central (m = 0 a lo largo de l) del Dirty Beam.
    */
-  function render1DProfile(container, grid, gridSize, cellArcsec, peakSidelobe = 0) {
+  function render1DProfile(container, grid, gridSize, cellArcsec, peakSidelobe = 0, lang = 'es') {
+    const isEn = lang === 'en';
     if (!container || !grid) return;
 
     const width = 680;
@@ -437,18 +440,18 @@ const Renderer = (() => {
     const sidelobeDb = peakSidelobe > 1e-4 ? (10 * Math.log10(peakSidelobe)).toFixed(1) : '−∞';
     const sidelobeSvg = peakSidelobe > 0.01 ? `
       <line x1="${pad.left}" y1="${sidelobeY.toFixed(1)}" x2="${pad.left + plotW}" y2="${sidelobeY.toFixed(1)}" stroke="var(--secondary)" stroke-dasharray="4 3" stroke-width="1" />
-      <text x="${pad.left + plotW - 4}" y="${sidelobeLabelY.toFixed(1)}" fill="var(--secondary)" font-size="9.5" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="end">Lóbulo sec. máx: ${(peakSidelobe * 100).toFixed(1)}% (${sidelobeDb} dB)</text>
+      <text x="${pad.left + plotW - 4}" y="${sidelobeLabelY.toFixed(1)}" fill="var(--secondary)" font-size="9.5" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="end">${isEn ? 'Peak sidelobe:' : 'Lóbulo sec. máx:'} ${(peakSidelobe * 100).toFixed(1)}% (${sidelobeDb} dB)</text>
     ` : '';
 
     container.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="Corte transversal del Dirty Beam en m igual a 0">
+      <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="${isEn ? 'Dirty Beam 1D cross-section at m equals 0' : 'Corte transversal del Dirty Beam en m igual a 0'}">
         <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="var(--plot-bg)" stroke="var(--rule-strong)" stroke-width="1" />
         ${yTicksSvg}
         <line x1="${getX(midY).toFixed(1)}" y1="${pad.top}" x2="${getX(midY).toFixed(1)}" y2="${pad.top + plotH}" stroke="var(--rule)" stroke-dasharray="2 3" stroke-width="0.9" />
         ${sidelobeSvg}
         <path d="${pathD}" fill="none" stroke="var(--accent)" stroke-width="1.8" />
         ${xTicksSvg}
-        <text x="${pad.left + plotW / 2}" y="${height - 6}" fill="var(--ink)" font-size="11" font-family="Georgia, serif" text-anchor="middle">Desplazamiento angular l ["] (corte en m = 0")</text>
+        <text x="${pad.left + plotW / 2}" y="${height - 6}" fill="var(--ink)" font-size="11" font-family="Georgia, serif" text-anchor="middle">${isEn ? 'Angular offset l ["] (cut at m = 0")' : 'Desplazamiento angular l ["] (corte en m = 0")'}</text>
         <text x="15" y="${pad.top + plotH / 2}" fill="var(--ink)" font-size="11" font-family="Georgia, serif" text-anchor="middle" transform="rotate(-90, 15, ${pad.top + plotH / 2})">B(l, 0) norm.</text>
       </svg>
     `;

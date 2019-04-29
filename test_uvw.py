@@ -7,7 +7,7 @@ import astropy.coordinates as coord
 
 array_ref = EarthLocation(lat=0*u.deg, lon=0*u.deg, height=0*u.m)
 pc = SkyCoord(ra=10*u.deg, dec=20*u.deg, frame='icrs')
-t = Time('2026-09-16T12:00:00', scale='utc')
+t = Time('2022-09-16T12:00:00', scale='utc')
 b_vec = np.array([1000.0, 2000.0, 3000.0]) # ECEF
 
 # Convert phase center to ITRS

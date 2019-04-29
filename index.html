@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cuaderno interactivo de síntesis de apertura y radiointerferometría: cobertura (u, v), Dirty Beam, DFT, Högbom CLEAN y fase de clausura. / Interactive aperture synthesis and radio interferometry notebook: (u, v) coverage, Dirty Beam, DFT, Högbom CLEAN, and closure phase.">
   <title>open-radio-interferometer — Cuaderno de síntesis de apertura y radiointerferometría</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23111111' stroke-width='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='30' stroke='%23111111' stroke-width='1.5'/%3E%3Cline x1='2' y1='16' x2='30' y2='16' stroke='%23111111' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23004488'/%3E%3C/svg%3E">
   <script>
@@ -20,55 +21,63 @@
     <aside class="sidebar" aria-label="Índice del cuaderno">
       <div class="sidebar-brand">
         <p class="sidebar-title">open-radio-interferometer</p>
-        <p class="sidebar-version">v2.0.0 · Laboratorio abierto</p>
+        <p class="sidebar-version" data-i18n="sidebar_version">v0.8.0 · Laboratorio abierto</p>
       </div>
 
       <div class="theme-control">
-        <span class="theme-label" id="theme-group-label">Tema</span>
+        <span class="theme-label" id="lang-group-label" data-i18n="lang_label">Idioma / Language</span>
+        <div class="lang-toggle" role="group" aria-labelledby="lang-group-label">
+          <button type="button" class="lang-btn is-active" data-lang-value="es" aria-pressed="true">ES</button>
+          <button type="button" class="lang-btn" data-lang-value="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+
+      <div class="theme-control">
+        <span class="theme-label" id="theme-group-label" data-i18n="theme_label">Tema</span>
         <div class="theme-toggle" role="group" aria-labelledby="theme-group-label">
-          <button type="button" class="theme-btn is-active" data-theme-value="system" aria-pressed="true">Sistema</button>
-          <button type="button" class="theme-btn" data-theme-value="dark" aria-pressed="false">Oscuro</button>
-          <button type="button" class="theme-btn" data-theme-value="light" aria-pressed="false">Claro</button>
+          <button type="button" class="theme-btn is-active" data-theme-value="system" aria-pressed="true" data-i18n="theme_system">Sistema</button>
+          <button type="button" class="theme-btn" data-theme-value="dark" aria-pressed="false" data-i18n="theme_dark">Oscuro</button>
+          <button type="button" class="theme-btn" data-theme-value="light" aria-pressed="false" data-i18n="theme_light">Claro</button>
         </div>
       </div>
 
       <nav aria-label="Secciones">
-        <p class="toc-heading">Secciones</p>
+        <p class="toc-heading" data-i18n="toc_heading">Secciones</p>
         <ol class="toc-list">
-          <li><a class="toc-link is-active" href="#sec-synthesis">1. Arreglo y plano (u, v)</a></li>
-          <li><a class="toc-link" href="#sec-imaging">2. Síntesis DFT y PSF</a></li>
-          <li><a class="toc-link" href="#sec-clean">3. Deconvolución CLEAN</a></li>
-          <li><a class="toc-link" href="#sec-closure">4. Fase de clausura</a></li>
-          <li><a class="toc-link" href="#sec-theory">5. Fundamentos y paquete Python</a></li>
+          <li><a class="toc-link is-active" href="#sec-synthesis" data-i18n="toc_1">1. Arreglo y plano (u, v)</a></li>
+          <li><a class="toc-link" href="#sec-imaging" data-i18n="toc_2">2. Síntesis DFT y PSF</a></li>
+          <li><a class="toc-link" href="#sec-clean" data-i18n="toc_3">3. Deconvolución CLEAN</a></li>
+          <li><a class="toc-link" href="#sec-closure" data-i18n="toc_4">4. Fase de clausura</a></li>
+          <li><a class="toc-link" href="#sec-theory" data-i18n="toc_5">5. Fundamentos y paquete Python</a></li>
         </ol>
       </nav>
 
       <div class="sidebar-status">
-        <p class="status-heading">Configuración activa</p>
+        <p class="status-heading" data-i18n="status_heading">Configuración activa</p>
         <dl class="status-dl">
-          <dt>Arreglo</dt>
+          <dt data-i18n="status_array">Arreglo</dt>
           <dd id="sb-array">—</dd>
-          <dt>Frecuencia / Declinación</dt>
+          <dt data-i18n="status_freq_dec">Frecuencia / Declinación</dt>
           <dd><span id="sb-freq">—</span> · δ = <span id="sb-dec">—</span></dd>
-          <dt>Resolución (λ / B_max)</dt>
+          <dt data-i18n="status_res">Resolución (λ / B_max)</dt>
           <dd id="sb-res">—</dd>
-          <dt>Modelo de cielo</dt>
+          <dt data-i18n="status_sky">Modelo de cielo</dt>
           <dd id="sb-sky">—</dd>
         </dl>
       </div>
 
       <div class="sidebar-links">
-        <a href="https://github.com/lorenhey/open-radio-interferometer" target="_blank" rel="noopener noreferrer">Repositorio en GitHub</a>
-        <a href="https://github.com/lorenhey/open-radio-interferometer/blob/main/docs/CONVENTIONS.md" target="_blank" rel="noopener noreferrer">Convenciones (CONVENTIONS.md)</a>
-        <a href="https://github.com/lorenhey/open-radio-interferometer/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Dominio público (CC0 1.0)</a>
+        <a href="https://github.com/lorenhey/open-radio-interferometer" target="_blank" rel="noopener noreferrer" data-i18n="link_repo">Repositorio en GitHub</a>
+        <a href="https://github.com/lorenhey/open-radio-interferometer/blob/main/docs/CONVENTIONS.md" target="_blank" rel="noopener noreferrer" data-i18n="link_conventions">Convenciones (CONVENTIONS.md)</a>
+        <a href="https://github.com/lorenhey/open-radio-interferometer/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" data-i18n="link_license">Dominio público (CC0 1.0)</a>
       </div>
     </aside>
 
     <main class="main-content">
       <header class="doc-header">
-        <p class="doc-kicker">CUADERNO INTERACTIVO DE SÍNTESIS DE APERTURA · RECEPCIÓN PASIVA</p>
+        <p class="doc-kicker" data-i18n="doc_kicker">CUADERNO INTERACTIVO DE SÍNTESIS DE APERTURA · RECEPCIÓN PASIVA</p>
         <h1>open-radio-interferometer</h1>
-        <p class="doc-lead">
+        <p class="doc-lead" data-i18n-html="doc_lead">
           Instrumento de cálculo y visualización directa del camino interferométrico:
           geometría ENU de antenas, cobertura en el plano de frecuencias espaciales (<i>u</i>, <i>v</i>),
           función de dispersión del haz (Dirty Beam), inversión discreta de Fourier (Dirty Image),
@@ -79,7 +88,7 @@
 
       <!-- SECCIÓN 1: ARREGLO Y COBERTURA (u, v) -->
       <section id="sec-synthesis" class="lab-section">
-        <h2>1. Geometría del arreglo y cobertura del plano (<i>u</i>, <i>v</i>)</h2>
+        <h2 data-i18n-html="sec1_title">1. Geometría del arreglo y cobertura del plano (<i>u</i>, <i>v</i>)</h2>
         <p class="section-intro" id="array-description">
           Seleccioná un arreglo de antenas y los parámetros de seguimiento por rotación terrestre para
           observar cómo las líneas de base físicas <b>b</b><sub><i>pq</i></sub> = <b>r</b><sub><i>p</i></sub> − <b>r</b><sub><i>q</i></sub>
@@ -87,54 +96,54 @@
         </p>
 
         <fieldset class="control-fieldset">
-          <legend>Parámetros de observación y seguimiento</legend>
+          <legend data-i18n="sec1_legend">Parámetros de observación y seguimiento</legend>
           <div class="control-grid">
             <div class="control-row">
-              <label for="array-preset-select">Configuración del arreglo</label>
+              <label for="array-preset-select" data-i18n="lbl_array">Configuración del arreglo</label>
               <select id="array-preset-select"></select>
-              <p class="control-help">Posiciones en el marco local Este–Norte–Arriba (ENU, en metros).</p>
+              <p class="control-help" data-i18n="help_array">Posiciones en el marco local Este–Norte–Arriba (ENU, en metros).</p>
             </div>
 
             <div class="control-row">
-              <label for="input-freq-mhz">Frecuencia central ν [MHz]</label>
+              <label for="input-freq-mhz" data-i18n="lbl_freq">Frecuencia central ν [MHz]</label>
               <input type="number" id="input-freq-mhz" value="1420.4" min="10" max="500000" step="10">
-              <p class="control-help">Determina λ = c / ν y la escala del plano (u, v) en kλ.</p>
+              <p class="control-help" data-i18n="help_freq">Determina λ = c / ν y la escala del plano (u, v) en kλ.</p>
             </div>
 
             <div class="control-row">
               <div class="control-head">
-                <label for="slider-dec">Declinación del objetivo (δ)</label>
+                <label for="slider-dec" data-i18n="lbl_dec">Declinación del objetivo (δ)</label>
                 <output id="label-dec-val" for="slider-dec">+15.0°</output>
               </div>
               <input type="range" id="slider-dec" min="-70" max="70" step="1" value="15">
-              <p class="control-help">En arreglos Este–Oeste la relación de ejes de las elipses es b / a = |sin δ|.</p>
+              <p class="control-help" data-i18n="help_dec">En arreglos Este–Oeste la relación de ejes de las elipses es b / a = |sin δ|.</p>
             </div>
 
             <div class="control-row">
               <div class="control-head">
-                <label for="slider-ha-range">Semirrango de ángulo horario (ΔH)</label>
+                <label for="slider-ha-range" data-i18n="lbl_ha">Semirrango de ángulo horario (ΔH)</label>
                 <output id="label-ha-range-val" for="slider-ha-range">±4.0 h (8.0 h totales)</output>
               </div>
               <input type="range" id="slider-ha-range" min="0.5" max="6.0" step="0.5" value="4.0">
-              <p class="control-help">Duración del seguimiento simétrico alrededor del tránsito meridiano (H = 0 h).</p>
+              <p class="control-help" data-i18n="help_ha">Duración del seguimiento simétrico alrededor del tránsito meridiano (H = 0 h).</p>
             </div>
           </div>
         </fieldset>
 
         <div class="figure-pair">
           <figure class="sci-figure">
-            <p class="sci-figure-title">Figura 1a. Planta del arreglo en coordenadas locales ENU</p>
+            <p class="sci-figure-title" data-i18n="fig1a_title">Figura 1a. Planta del arreglo en coordenadas locales ENU</p>
             <div id="array-map-container"></div>
-            <figcaption>
+            <figcaption data-i18n-html="fig1a_cap">
               Escala 1:1 en metros (Este–Norte). Los segmentos tenues indican los pares físicos
               <i>N</i>(<i>N</i> − 1)/2; pasá el cursor sobre cada estación para leer sus coordenadas exactas.
             </figcaption>
           </figure>
 
           <figure class="sci-figure">
-            <p class="sci-figure-title">Figura 1b. Cobertura sintetizada del plano (<i>u</i>, <i>v</i>)</p>
+            <p class="sci-figure-title" data-i18n-html="fig1b_title">Figura 1b. Cobertura sintetizada del plano (<i>u</i>, <i>v</i>)</p>
             <div id="uv-plot-container"></div>
-            <figcaption>
+            <figcaption data-i18n-html="fig1b_cap">
               Transformación ecuatorial (Thompson, Moran &amp; Swenson, Ec. 4.1). Por ser real el brillo celeste
               <i>I</i>(<i>l</i>, <i>m</i>), cada medición en (<i>u</i>, <i>v</i>) aporta su conjugada hermitiana en (−<i>u</i>, −<i>v</i>).
             </figcaption>
@@ -154,10 +163,10 @@
               <thead>
                 <tr>
                   <th class="num">#</th>
-                  <th>Estación</th>
-                  <th class="num">Este, E [m]</th>
-                  <th class="num">Norte, N [m]</th>
-                  <th class="num">Arriba, U [m]</th>
+                  <th data-i18n="th_station">Estación</th>
+                  <th class="num" data-i18n="th_east">Este, E [m]</th>
+                  <th class="num" data-i18n="th_north">Norte, N [m]</th>
+                  <th class="num" data-i18n="th_up">Arriba, U [m]</th>
                 </tr>
               </thead>
               <tbody id="antenna-coords-body"></tbody>
@@ -168,22 +177,22 @@
 
       <!-- SECCIÓN 2: SÍNTESIS DFT Y DIRTY BEAM -->
       <section id="sec-imaging" class="lab-section">
-        <h2>2. Modelo de cielo, Dirty Beam (PSF) y Dirty Image (DFT directa)</h2>
+        <h2 data-i18n="sec2_title">2. Modelo de cielo, Dirty Beam (PSF) y Dirty Image (DFT directa)</h2>
         <p class="section-intro" id="sky-model-description">
           Las visibilidades complejas <i>V</i>(<i>u</i>, <i>v</i>) se evalúan analíticamente sobre el muestreo
           de la Sección 1 y se invierten mediante transformada discreta de Fourier directa (sin gridding).
         </p>
 
         <fieldset class="control-fieldset">
-          <legend>Modelo celeste y grilla de imagen</legend>
+          <legend data-i18n="sec2_legend">Modelo celeste y grilla de imagen</legend>
           <div class="control-grid control-grid-3">
             <div class="control-row">
-              <label for="sky-model-select">Modelo de brillo celeste I(l, m)</label>
+              <label for="sky-model-select" data-i18n="lbl_sky">Modelo de brillo celeste I(l, m)</label>
               <select id="sky-model-select"></select>
             </div>
 
             <div class="control-row">
-              <label for="palette-select">Escala de color de los mapas 2D</label>
+              <label for="palette-select" data-i18n="lbl_palette">Escala de color de los mapas 2D</label>
               <select id="palette-select">
                 <option value="inferno" selected>Inferno (perceptualmente uniforme)</option>
                 <option value="viridis">Viridis (perceptualmente uniforme)</option>
@@ -193,7 +202,7 @@
 
             <div class="control-row">
               <div class="control-head">
-                <label for="slider-cell-size">Tamaño de celda</label>
+                <label for="slider-cell-size" data-i18n="lbl_cell">Tamaño de celda</label>
                 <output id="label-cell-size-val" for="slider-cell-size">2.50" / px</output>
               </div>
               <input type="range" id="slider-cell-size" min="0.5" max="6.0" step="0.1" value="2.5">
@@ -206,8 +215,8 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>Componente del modelo</th>
-                <th class="num">Flujo S [Jy]</th>
+                <th data-i18n="th_sky_comp">Componente del modelo</th>
+                <th class="num" data-i18n="th_flux">Flujo S [Jy]</th>
                 <th class="num">l ["]</th>
                 <th class="num">m ["]</th>
                 <th class="num">FWHM ["]</th>
@@ -219,7 +228,7 @@
 
         <div class="figure-pair">
           <figure class="sci-figure">
-            <p class="sci-figure-title">Figura 2a. Dirty Beam <i>B</i>(<i>l</i>, <i>m</i>) (PSF)</p>
+            <p class="sci-figure-title" data-i18n-html="fig2a_title">Figura 2a. Dirty Beam <i>B</i>(<i>l</i>, <i>m</i>) (PSF)</p>
             <div class="heatmap-frame">
               <div class="heatmap-yaxis">
                 <span id="beam-y-top">+45"</span>
@@ -240,13 +249,13 @@
               <div id="dirty-beam-meta" class="colorbar-meta"></div>
             </div>
             <p id="dirty-beam-readout" class="cursor-readout">Desplazá el cursor sobre el mapa para leer (l, m) e intensidad.</p>
-            <figcaption>
+            <figcaption data-i18n-html="fig2a_cap">
               Respuesta impulsional del muestreo (<i>u</i>, <i>v</i>). Los huecos en cobertura generan lóbulos secundarios.
             </figcaption>
           </figure>
 
           <figure class="sci-figure">
-            <p class="sci-figure-title">Figura 2b. Dirty Image <i>I</i><sub>D</sub>(<i>l</i>, <i>m</i>) = <i>I</i> ⊗ <i>B</i></p>
+            <p class="sci-figure-title" data-i18n-html="fig2b_title">Figura 2b. Dirty Image <i>I</i><sub>D</sub>(<i>l</i>, <i>m</i>) = <i>I</i> ⊗ <i>B</i></p>
             <div class="heatmap-frame">
               <div class="heatmap-yaxis">
                 <span id="image-y-top">+45"</span>
@@ -267,16 +276,16 @@
               <div id="dirty-image-meta" class="colorbar-meta"></div>
             </div>
             <p id="dirty-image-readout" class="cursor-readout">Desplazá el cursor sobre el mapa para leer (l, m) e intensidad.</p>
-            <figcaption>
+            <figcaption data-i18n-html="fig2b_cap">
               Reconstrucción lineal directa sin deconvolución. Eje horizontal: <i>l</i> ["]; eje vertical: <i>m</i> ["].
             </figcaption>
           </figure>
         </div>
 
         <figure class="sci-figure">
-          <p class="sci-figure-title">Figura 2c. Corte transversal central del Dirty Beam (<i>m</i> = 0")</p>
+          <p class="sci-figure-title" data-i18n-html="fig2c_title">Figura 2c. Corte transversal central del Dirty Beam (<i>m</i> = 0")</p>
           <div id="profile-1d-container"></div>
-          <figcaption>
+          <figcaption data-i18n-html="fig2c_cap">
             Perfil unidimensional del haz sintetizado a lo largo de <i>l</i>. La línea punteada marca el mayor lóbulo secundario fuera del haz principal.
           </figcaption>
         </figure>
@@ -284,47 +293,47 @@
 
       <!-- SECCIÓN 3: DECONVOLUCIÓN HÖGBOM CLEAN -->
       <section id="sec-clean" class="lab-section">
-        <h2>3. Deconvolución iterativa Högbom CLEAN</h2>
-        <p class="section-intro">
+        <h2 data-i18n="sec3_title">3. Deconvolución iterativa Högbom CLEAN</h2>
+        <p class="section-intro" data-i18n="sec3_intro">
           En cada iteración se localiza el máximo en el mapa residual, se registra un componente puntual de flujo
           γ · pico y se sustrae el Dirty Beam desplazado. Al concluir, los componentes se convolucionan con un
           haz gaussiano limpio ajustado al ancho central del PSF y se suman al residuo.
         </p>
 
         <fieldset class="control-fieldset">
-          <legend>Parámetros del bucle CLEAN</legend>
+          <legend data-i18n="sec3_legend">Parámetros del bucle CLEAN</legend>
           <div class="control-grid control-grid-3">
             <div class="control-row">
               <div class="control-head">
-                <label for="slider-clean-gain">Ganancia de bucle (γ)</label>
+                <label for="slider-clean-gain" data-i18n="lbl_gain">Ganancia de bucle (γ)</label>
                 <output id="label-clean-gain-val" for="slider-clean-gain">γ = 0.10</output>
               </div>
               <input type="range" id="slider-clean-gain" min="0.05" max="0.30" step="0.05" value="0.10">
-              <p class="control-help">Fracción del pico sustraída por paso (0.05–0.20 suele ser estable).</p>
+              <p class="control-help" data-i18n="help_gain">Fracción del pico sustraída por paso (0.05–0.20 suele ser estable).</p>
             </div>
 
             <div class="control-row">
               <div class="control-head">
-                <label for="slider-clean-iters">Iteraciones máximas</label>
+                <label for="slider-clean-iters" data-i18n="lbl_iters">Iteraciones máximas</label>
                 <output id="label-clean-iters-val" for="slider-clean-iters">60 iter.</output>
               </div>
               <input type="range" id="slider-clean-iters" min="10" max="120" step="10" value="60">
-              <p class="control-help">Límite superior del bucle de sustracción.</p>
+              <p class="control-help" data-i18n="help_iters">Límite superior del bucle de sustracción.</p>
             </div>
 
             <div class="control-row">
               <div class="control-head">
-                <label for="slider-clean-thresh">Umbral de parada</label>
+                <label for="slider-clean-thresh" data-i18n="lbl_thresh">Umbral de parada</label>
                 <output id="label-clean-thresh-val" for="slider-clean-thresh">5% del pico</output>
               </div>
               <input type="range" id="slider-clean-thresh" min="0.01" max="0.15" step="0.01" value="0.05">
-              <p class="control-help">Detiene el bucle si el residuo cae debajo de esta fracción del pico inicial.</p>
+              <p class="control-help" data-i18n="help_thresh">Detiene el bucle si el residuo cae debajo de esta fracción del pico inicial.</p>
             </div>
           </div>
 
           <div class="action-bar">
-            <button type="button" id="run-clean-btn" class="btn-primary">Ejecutar Högbom CLEAN</button>
-            <p class="note-inline">Ajustá los deslizadores y ejecutá el algoritmo para recalcular residuo y restauración.</p>
+            <button type="button" id="run-clean-btn" class="btn-primary" data-i18n="btn_run_clean">Ejecutar Högbom CLEAN</button>
+            <p class="note-inline" data-i18n="clean_note">Ajustá los deslizadores y ejecutá el algoritmo para recalcular residuo y restauración.</p>
           </div>
         </fieldset>
 
@@ -336,7 +345,7 @@
 
         <div class="figure-pair">
           <figure class="sci-figure">
-            <p class="sci-figure-title">Figura 3a. Mapa residual <i>I</i><sub>res</sub>(<i>l</i>, <i>m</i>)</p>
+            <p class="sci-figure-title" data-i18n-html="fig3a_title">Figura 3a. Mapa residual <i>I</i><sub>res</sub>(<i>l</i>, <i>m</i>)</p>
             <div class="heatmap-frame">
               <div class="heatmap-yaxis">
                 <span id="residual-y-top">+45"</span>
@@ -357,13 +366,13 @@
               <div id="residual-meta" class="colorbar-meta"></div>
             </div>
             <p id="residual-readout" class="cursor-readout">Desplazá el cursor sobre el mapa para leer (l, m) e intensidad.</p>
-            <figcaption>
+            <figcaption data-i18n="fig3a_cap">
               Señal remanente tras sustraer los componentes CLEAN convolucionados con el Dirty Beam.
             </figcaption>
           </figure>
 
           <figure class="sci-figure">
-            <p class="sci-figure-title">Figura 3b. Imagen restaurada (Clean Map)</p>
+            <p class="sci-figure-title" data-i18n="fig3b_title">Figura 3b. Imagen restaurada (Clean Map)</p>
             <div class="heatmap-frame">
               <div class="heatmap-yaxis">
                 <span id="restored-y-top">+45"</span>
@@ -384,7 +393,7 @@
               <div id="restored-meta" class="colorbar-meta"></div>
             </div>
             <p id="restored-readout" class="cursor-readout">Desplazá el cursor sobre el mapa para leer (l, m) e intensidad.</p>
-            <figcaption>
+            <figcaption data-i18n="fig3b_cap">
               Componentes CLEAN reconvolucionados con el haz gaussiano limpio más el mapa residual.
             </figcaption>
           </figure>
@@ -399,8 +408,8 @@
                   <th class="num">#</th>
                   <th class="num">l ["]</th>
                   <th class="num">m ["]</th>
-                  <th class="num">Flujo acumulado [Jy]</th>
-                  <th class="num">Iteraciones en celda</th>
+                  <th class="num" data-i18n="th_acc_flux">Flujo acumulado [Jy]</th>
+                  <th class="num" data-i18n="th_cell_hits">Iteraciones en celda</th>
                 </tr>
               </thead>
               <tbody id="clean-components-body"></tbody>
@@ -411,15 +420,15 @@
 
       <!-- SECCIÓN 4: FASE DE CLAUSURA -->
       <section id="sec-closure" class="lab-section">
-        <h2>4. Invarianza de fase de clausura (Closure Phase)</h2>
-        <p class="section-intro">
+        <h2 data-i18n="sec4_title">4. Invarianza de fase de clausura (Closure Phase)</h2>
+        <p class="section-intro" data-i18n-html="sec4_intro">
           Errores de fase locales por antena θ<sub><i>p</i></sub> (deriva de oscilador local, retardo de cableado
           o turbulencia atmosférica) corrompen la fase de cada línea de base individual, pero se cancelan de forma
           idéntica al sumar cíclicamente las fases sobre cualquier triángulo cerrado de tres estaciones.
         </p>
 
         <fieldset class="control-fieldset">
-          <legend>Inyección de errores instrumentales de fase por estación</legend>
+          <legend data-i18n="sec4_legend">Inyección de errores instrumentales de fase por estación</legend>
           <div class="control-grid control-grid-3">
             <div class="control-row">
               <div class="control-head">
@@ -451,12 +460,12 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>Línea de base</th>
+                <th data-i18n="th_baseline">Línea de base</th>
                 <th class="num">(u, v) [kλ]</th>
                 <th class="num">|V| [Jy]</th>
-                <th class="num">φ verdadera</th>
-                <th class="num">Perturbación (θ<sub>p</sub> − θ<sub>q</sub>)</th>
-                <th class="num">φ observada</th>
+                <th class="num" data-i18n="th_phi_true">φ verdadera</th>
+                <th class="num" data-i18n-html="th_perturb">Perturbación (θ<sub>p</sub> − θ<sub>q</sub>)</th>
+                <th class="num" data-i18n="th_phi_obs">φ observada</th>
               </tr>
             </thead>
             <tbody id="closure-table-body"></tbody>
@@ -465,8 +474,8 @@
 
         <p id="closure-summary-note" class="closure-note"></p>
 
-        <h3>Demostración analítica (Jennison, 1958)</h3>
-        <p>
+        <h3 data-i18n="sec4_proof_title">Demostración analítica (Jennison, 1958)</h3>
+        <p data-i18n-html="sec4_proof_p1">
           Si cada antena <i>p</i> introduce una ganancia compleja <i>g</i><sub><i>p</i></sub> = <i>A</i><sub><i>p</i></sub> e<sup>iθ<sub><i>p</i></sub></sup>,
           la visibilidad medida sobre la línea de base (<i>p</i>, <i>q</i>) es:
         </p>
@@ -475,7 +484,7 @@
           <span class="math-var">g</span><sub><i>p</i></sub> <span class="math-var">g</span><sub><i>q</i></sub>* <span class="math-var">V</span><sub><i>pq</i></sub><sup>true</sup> =
           <span class="math-var">A</span><sub><i>p</i></sub> <span class="math-var">A</span><sub><i>q</i></sub> <span class="math-var">V</span><sub><i>pq</i></sub><sup>true</sup> e<sup>i(θ<sub><i>p</i></sub> − θ<sub><i>q</i></sub>)</sup>
         </div>
-        <p>
+        <p data-i18n="sec4_proof_p2">
           Al formar el producto triple (bispectro) sobre el triángulo cerrado 1 → 2 → 3 → 1, la fase resultante
           cancela exactamente los términos de estación:
         </p>
@@ -490,10 +499,10 @@
 
       <!-- SECCIÓN 5: FUNDAMENTOS Y PAQUETE PYTHON -->
       <section id="sec-theory" class="lab-section">
-        <h2>5. Fundamentos físicos, convenciones y paquete Python</h2>
+        <h2 data-i18n="sec5_title">5. Fundamentos físicos, convenciones y paquete Python</h2>
 
-        <h3>5.1 Teorema de Van Cittert–Zernike y convención de signo</h3>
-        <p>
+        <h3 data-i18n="sec5_1_title">5.1 Teorema de Van Cittert–Zernike y convención de signo</h3>
+        <p data-i18n-html="sec5_1_p1">
           Para radiación espacialmente incoherente en campo lejano, la coherencia mutua o visibilidad compleja
           <i>V</i>(<i>u</i>, <i>v</i>) se relaciona con la distribución de brillo celeste <i>I</i>(<i>l</i>, <i>m</i>) mediante
           una transformada de Fourier bidimensional (siguiendo la convención documentada en
@@ -508,7 +517,7 @@
             <span class="eq-frac-den">√(1 − <i>l</i><sup>2</sup> − <i>m</i><sup>2</sup>)</span>
           </span>
         </div>
-        <p>
+        <p data-i18n-html="sec5_1_p2">
           En campos pequeños (<i>l</i><sup>2</sup> + <i>m</i><sup>2</sup> ≪ 1), el factor geométrico tiende a 1.
           Como un interferómetro muestrea únicamente un conjunto discreto <i>S</i>(<i>u</i>, <i>v</i>), la inversión directa produce
           la convolución del cielo real con el Dirty Beam:
@@ -516,22 +525,22 @@
         <div class="eq-block">
           <span class="math-var">I</span><sub>D</sub>(<span class="math-var">l</span>, <span class="math-var">m</span>) =
           <span class="math-var">I</span>(<span class="math-var">l</span>, <span class="math-var">m</span>) ⊗ <span class="math-var">B</span>(<span class="math-var">l</span>, <span class="math-var">m</span>),
-          &nbsp;&nbsp;con&nbsp;&nbsp;
+          &nbsp;&nbsp;<span data-i18n="eq_with">con</span>&nbsp;&nbsp;
           <span class="math-var">B</span>(<span class="math-var">l</span>, <span class="math-var">m</span>) = ℱ<sup>−1</sup>{<span class="math-var">S</span>(<span class="math-var">u</span>, <span class="math-var">v</span>)}
         </div>
 
-        <h3>5.2 Correlación FX vs. XF y ecuación de medición (RIME)</h3>
+        <h3 data-i18n="sec5_2_title">5.2 Correlación FX vs. XF y ecuación de medición (RIME)</h3>
         <ul class="plain-list">
-          <li>
+          <li data-i18n-html="sec5_2_li1">
             <strong>Correlador XF:</strong> calcula primero la correlación cruzada temporal en una grilla de retardos
             y aplica luego la FFT por línea de base; su costo crece con el número de pares <i>N</i><sub>bl</sub> y de canales de retardo.
           </li>
-          <li>
+          <li data-i18n-html="sec5_2_li2">
             <strong>Correlador FX:</strong> canaliza primero cada corriente de voltajes por antena con FFT (<i>F</i>) y
             multiplica luego los espectros por par de antenas (<i>X</i>), reduciendo el costo de canalización a <i>O</i>(<i>N</i><sub>ant</sub> log <i>N</i><sub>ch</sub>).
             El paquete Python incluye un canalizador FFT y un correlador FX explícito en <code>src/open_radio_interferometer/processing/</code>.
           </li>
-          <li>
+          <li data-i18n-html="sec5_2_li3">
             <strong>Formalismo RIME (Hamaker–Bregman–Sault):</strong> expresa los efectos instrumentales y propagativos
             como matrices de Jones 2 × 2 aplicadas sobre la coherencia intrínseca:
           </li>
@@ -541,13 +550,13 @@
           <span class="math-vec">J</span><sub><i>p</i></sub>
           ( ∬ <span class="math-vec">B</span>(<i>l</i>, <i>m</i>) e<sup>+2πi(<i>ul</i> + <i>vm</i>)</sup> d<i>l</i> d<i>m</i> )
           <span class="math-vec">J</span><sub><i>q</i></sub><sup>H</sup>,
-          &nbsp;&nbsp;donde&nbsp;&nbsp;
+          &nbsp;&nbsp;<span data-i18n="eq_where">donde</span>&nbsp;&nbsp;
           <span class="math-vec">J</span><sub><i>p</i></sub> =
           <span class="math-vec">G</span><sub><i>p</i></sub> <span class="math-vec">D</span><sub><i>p</i></sub> <span class="math-vec">P</span><sub><i>p</i></sub> <span class="math-vec">E</span><sub><i>p</i></sub>
         </div>
 
-        <h3>5.3 Paquete Python y línea de comandos real</h3>
-        <p>
+        <h3 data-i18n="sec5_3_title">5.3 Paquete Python y línea de comandos real</h3>
+        <p data-i18n-html="sec5_3_p1">
           Además de esta interfaz estática de síntesis, el repositorio provee una librería en Python
           con transformaciones ITRS/WGS84 vía <code>astropy</code>, ingestión de voltajes crudos, canalizador FFT,
           correlador FX, calibración iterativa de ganancias (<code>solve_gains</code>), fase de clausura,
@@ -560,12 +569,12 @@ ori demo</pre>
       </section>
 
       <footer class="doc-footer">
-        <p>
+        <p data-i18n-html="footer_p1">
           <strong>open-radio-interferometer</strong> — Proyecto mantenido en
           <a href="https://github.com/lorenhey/open-radio-interferometer" target="_blank" rel="noopener noreferrer">github.com/lorenhey/open-radio-interferometer</a>.
         </p>
-        <p>
-          <strong>Public Domain — CC0 1.0 Universal:</strong> todo el código original del repositorio, la documentación
+        <p data-i18n-html="footer_p2">
+          <strong>Dominio público — CC0 1.0 Universal:</strong> todo el código original del repositorio, la documentación
           y esta aplicación web sin dependencias externas se dedican al dominio público bajo
           <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0 Universal</a>
           (texto legal íntegro en <a href="https://github.com/lorenhey/open-radio-interferometer/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">LICENSE</a>).
@@ -580,6 +589,7 @@ ori demo</pre>
   <script src="js/array-presets.js"></script>
   <script src="js/sky-models.js"></script>
   <script src="js/renderer.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

@@ -9,6 +9,7 @@
 
 document.addEventListener('DOMContentLoaded', () => {
   const appState = {
+    lang: 'es',
     currentArray: ArrayPresets.VLA_C,
     currentSkyModel: SkyModels.CYGNUS_A_GALAXY,
     decDeg: ArrayPresets.VLA_C.defaultDecDeg,
@@ -30,6 +31,55 @@ document.addEventListener('DOMContentLoaded', () => {
   let dftData = null;
   let cleanData = null;
   let dftTimer = null;
+
+  function t() {
+    return (typeof ORI_I18N !== 'undefined' && ORI_I18N[appState.lang]) ? ORI_I18N[appState.lang] : ORI_I18N.es;
+  }
+
+  function localizedField(obj, field) {
+    if (appState.lang === 'en' && obj[`${field}En`]) return obj[`${field}En`];
+    return obj[field];
+  }
+
+  function refreshSelectLabels() {
+    if (els.arraySelect) {
+      Array.from(els.arraySelect.options).forEach(opt => {
+        const found = ArrayPresets.ALL_PRESETS.find(p => p.id === opt.value);
+        if (found) opt.textContent = localizedField(found, 'name');
+      });
+    }
+    if (els.skySelect) {
+      Array.from(els.skySelect.options).forEach(opt => {
+        const found = SkyModels.ALL_MODELS.find(m => m.id === opt.value);
+        if (found) opt.textContent = localizedField(found, 'name');
+      });
+    }
+    if (els.paletteSelect) {
+      const tr = t();
+      const map = { inferno: tr.palette_inferno, viridis: tr.palette_viridis, gray_inv: tr.palette_gray_inv };
+      Array.from(els.paletteSelect.options).forEach(opt => {
+        if (map[opt.value]) opt.textContent = map[opt.value];
+      });
+    }
+  }
+
+  function applyStaticTranslations() {
+    const tr = t();
+    document.documentElement.lang = appState.lang;
+    document.title = tr.page_title;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.dataset.i18n;
+      if (typeof tr[key] === 'string') el.textContent = tr[key];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(el => {
+      const key = el.dataset.i18nHtml;
+      if (typeof tr[key] === 'string') el.innerHTML = tr[key];
+    });
+    [els.beamReadout, els.imageReadout, els.residualReadout, els.restoredReadout].forEach(el => {
+      if (el) el.textContent = tr.cursor_idle;
+    });
+    refreshSelectLabels();
+  }
 
   // Referencias DOM
   const els = {
@@ -169,40 +219,41 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     canvas.addEventListener('mouseleave', () => {
-      readoutEl.textContent = 'Desplazá el cursor sobre el mapa para leer (l, m) e intensidad.';
+      readoutEl.textContent = t().cursor_idle;
     });
   }
 
   function updateSidebarSummary() {
-    if (els.sidebarArray) els.sidebarArray.textContent = appState.currentArray.name;
+    if (els.sidebarArray) els.sidebarArray.textContent = localizedField(appState.currentArray, 'name');
     if (els.sidebarFreq) els.sidebarFreq.textContent = formatFreq(appState.frequencyHz);
     if (els.sidebarDec) els.sidebarDec.textContent = formatSigned(appState.decDeg, 1, '°');
-    if (els.sidebarSky) els.sidebarSky.textContent = appState.currentSkyModel.name;
+    if (els.sidebarSky) els.sidebarSky.textContent = localizedField(appState.currentSkyModel, 'name');
     if (els.sidebarRes && uvData) {
       els.sidebarRes.textContent = `${uvData.theoreticalResArcsec.toFixed(2)}"`;
     }
   }
 
   function renderSynthesisSection() {
+    const tr = t();
     if (els.arrayDesc) {
-      els.arrayDesc.textContent = `${appState.currentArray.description} Sitio de referencia: ${appState.currentArray.siteName}.`;
+      els.arrayDesc.textContent = `${localizedField(appState.currentArray, 'description')} ${tr.site_ref} ${localizedField(appState.currentArray, 'siteName')}.`;
     }
     if (els.decOut) els.decOut.textContent = formatSigned(appState.decDeg, 1, '°');
     if (els.haOut) {
       const spanH = appState.endHa - appState.startHa;
-      els.haOut.textContent = `±${appState.endHa.toFixed(1)} h (${spanH.toFixed(1)} h totales)`;
+      els.haOut.textContent = `±${appState.endHa.toFixed(1)} h (${spanH.toFixed(1)} h ${tr.ha_total})`;
     }
 
-    Renderer.renderArrayMap(els.arrayMap, appState.currentArray);
-    Renderer.renderUVCoverage(els.uvPlot, uvData);
+    Renderer.renderArrayMap(els.arrayMap, appState.currentArray, appState.lang);
+    Renderer.renderUVCoverage(els.uvPlot, uvData, appState.lang);
 
     if (els.synthTableBody && uvData) {
       const rows = [
-        ['Frecuencia observacional (ν)', formatFreq(appState.frequencyHz), 'Longitud de onda (λ)', formatWavelength(uvData.wavelengthM)],
-        ['Latitud del sitio (φ)', formatSigned(appState.currentArray.latitudeDeg, 3, '°'), 'Declinación objetivo (δ)', formatSigned(appState.decDeg, 1, '°')],
-        ['Antenas / Líneas de base', `${appState.currentArray.antennas.length} ant. / ${uvData.baselinesCount} pares`, 'Muestras en plano (u, v)', `${uvData.totalPoints} (${uvData.totalPoints / 2} + conj.)`],
-        ['Línea de base física máx.', `${uvData.maxPhysicalBaselineM.toFixed(1)} m`, 'Radio máx. en plano (u, v)', `${(uvData.maxBaselineLambda / 1000.0).toFixed(2)} kλ`],
-        ['Resolución teórica (λ / B_max)', `${uvData.theoreticalResArcsec.toFixed(2)}"`, 'Seguimiento en ángulo horario', `${formatSigned(appState.startHa, 1, ' h')} a ${formatSigned(appState.endHa, 1, ' h')} (${appState.haSteps} pasos)`]
+        [tr.synth_r1_k1, formatFreq(appState.frequencyHz), tr.synth_r1_k2, formatWavelength(uvData.wavelengthM)],
+        [tr.synth_r2_k1, formatSigned(appState.currentArray.latitudeDeg, 3, '°'), tr.synth_r2_k2, formatSigned(appState.decDeg, 1, '°')],
+        [tr.synth_r3_k1, `${appState.currentArray.antennas.length} ${tr.synth_r3_v1_ant} / ${uvData.baselinesCount} ${tr.synth_r3_v1_pairs}`, tr.synth_r3_k2, `${uvData.totalPoints} (${uvData.totalPoints / 2} + ${tr.synth_r3_v2_conj})`],
+        [tr.synth_r4_k1, `${uvData.maxPhysicalBaselineM.toFixed(1)} m`, tr.synth_r4_k2, `${(uvData.maxBaselineLambda / 1000.0).toFixed(2)} kλ`],
+        [tr.synth_r5_k1, `${uvData.theoreticalResArcsec.toFixed(2)}"`, tr.synth_r5_k2, `${formatSigned(appState.startHa, 1, ' h')} ${tr.synth_to} ${formatSigned(appState.endHa, 1, ' h')} (${appState.haSteps} ${tr.synth_steps})`]
       ];
       els.synthTableBody.innerHTML = rows.map(r => `
         <tr>
@@ -216,7 +267,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (els.antennaTableBody && els.antennaTableSummary) {
       const ants = appState.currentArray.antennas;
-      els.antennaTableSummary.textContent = `Coordenadas locales ENU de las ${ants.length} estaciones del arreglo activo`;
+      els.antennaTableSummary.textContent = tr.ant_summary(ants.length);
       els.antennaTableBody.innerHTML = ants.map((a, idx) => `
         <tr>
           <td class="num">${idx + 1}</td>
@@ -232,15 +283,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderSkyModelTable() {
-    if (els.skyDesc) els.skyDesc.textContent = appState.currentSkyModel.description;
+    const tr = t();
+    if (els.skyDesc) els.skyDesc.textContent = localizedField(appState.currentSkyModel, 'description');
     if (els.skyTableBody) {
       els.skyTableBody.innerHTML = appState.currentSkyModel.components.map(c => `
         <tr>
-          <td>${c.name}</td>
+          <td>${localizedField(c, 'name')}</td>
           <td class="num">${c.fluxJy.toFixed(2)}</td>
           <td class="num">${formatSigned(c.lArcsec, 1, '"')}</td>
           <td class="num">${formatSigned(c.mArcsec, 1, '"')}</td>
-          <td class="num">${c.fwhmArcsec > 0 ? `${c.fwhmArcsec.toFixed(1)}"` : 'Puntual (0")'}</td>
+          <td class="num">${c.fwhmArcsec > 0 ? `${c.fwhmArcsec.toFixed(1)}"` : tr.point_source_fwhm}</td>
         </tr>
       `).join('');
     }
@@ -255,13 +307,13 @@ document.addEventListener('DOMContentLoaded', () => {
       els.cellOut.textContent = `${appState.cellArcsec.toFixed(2)}" / px`;
     }
     if (els.cellHelp) {
-      els.cellHelp.textContent = `Campo de visión: ${fov.toFixed(1)}" × ${fov.toFixed(1)}" (grilla ${appState.gridSize}×${appState.gridSize}).`;
+      els.cellHelp.textContent = t().fov_help(fov, appState.gridSize);
     }
 
     const beamRange = Renderer.renderHeatmap(els.beamCanvas, dftData.beamGrid, dftData.gridSize, appState.palette);
     Renderer.renderColorbar(els.beamBar, appState.palette);
     if (els.beamMeta) {
-      els.beamMeta.innerHTML = `<span>${beamRange.minVal.toFixed(2)}</span><span>Normalizado (pico = 1.00)</span><span>${beamRange.maxVal.toFixed(2)}</span>`;
+      els.beamMeta.innerHTML = `<span>${beamRange.minVal.toFixed(2)}</span><span>${t().beam_norm}</span><span>${beamRange.maxVal.toFixed(2)}</span>`;
     }
     updateAxisTicks('beam', dftData.gridSize, appState.cellArcsec);
 
@@ -272,7 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     updateAxisTicks('image', dftData.gridSize, appState.cellArcsec);
 
-    Renderer.render1DProfile(els.profile1d, dftData.beamGrid, dftData.gridSize, appState.cellArcsec, dftData.peakSidelobe);
+    Renderer.render1DProfile(els.profile1d, dftData.beamGrid, dftData.gridSize, appState.cellArcsec, dftData.peakSidelobe, appState.lang);
 
     attachHeatmapInspector(els.beamCanvas, els.beamReadout, () => dftData && dftData.beamGrid, 'norm.');
     attachHeatmapInspector(els.imageCanvas, els.imageReadout, () => dftData && dftData.imageGrid, 'Jy/beam');
@@ -281,7 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderCleanSection() {
     if (els.gainOut) els.gainOut.textContent = `γ = ${appState.cleanGain.toFixed(2)}`;
     if (els.itersOut) els.itersOut.textContent = `${appState.cleanIters} iter.`;
-    if (els.threshOut) els.threshOut.textContent = `${(appState.cleanThresholdFrac * 100).toFixed(0)}% del pico`;
+    if (els.threshOut) els.threshOut.textContent = t().thresh_of_peak((appState.cleanThresholdFrac * 100).toFixed(0));
 
     if (!cleanData) return;
 
@@ -300,11 +352,12 @@ document.addEventListener('DOMContentLoaded', () => {
     updateAxisTicks('restored', appState.gridSize, appState.cellArcsec);
 
     if (els.cleanTableBody) {
+      const tr = t();
       const rows = [
-        ['Iteraciones ejecutadas', `${cleanData.iterations} / ${appState.cleanIters}`, 'Umbral de parada', `${cleanData.stopThreshold.toFixed(4)} Jy/beam`],
-        ['Pico sucio inicial', `${cleanData.initialPeak.toFixed(4)} Jy/beam`, 'Flujo acumulado (modelo CLEAN)', `${cleanData.totalCleanFlux.toFixed(3)} Jy`],
-        ['Pico residual final (|máx|)', `${cleanData.finalPeakResidual.toFixed(4)} Jy/beam`, 'RMS residual', `${cleanData.residualRms.toFixed(4)} Jy/beam`],
-        ['Pico restaurado (Clean Map)', `${cleanData.restoredMax.toFixed(4)} Jy/beam`, 'FWHM del haz limpio gaussiano', `${cleanData.cleanBeamFwhmArcsec.toFixed(2)}"`]
+        [tr.clean_r1_k1, `${cleanData.iterations} / ${appState.cleanIters}`, tr.clean_r1_k2, `${cleanData.stopThreshold.toFixed(4)} Jy/beam`],
+        [tr.clean_r2_k1, `${cleanData.initialPeak.toFixed(4)} Jy/beam`, tr.clean_r2_k2, `${cleanData.totalCleanFlux.toFixed(3)} Jy`],
+        [tr.clean_r3_k1, `${cleanData.finalPeakResidual.toFixed(4)} Jy/beam`, tr.clean_r3_k2, `${cleanData.residualRms.toFixed(4)} Jy/beam`],
+        [tr.clean_r4_k1, `${cleanData.restoredMax.toFixed(4)} Jy/beam`, tr.clean_r4_k2, `${cleanData.cleanBeamFwhmArcsec.toFixed(2)}"`]
       ];
       els.cleanTableBody.innerHTML = rows.map(r => `
         <tr>
@@ -318,7 +371,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (els.cleanCompBody && els.cleanCompSummary) {
       const top = cleanData.groupedComponents.slice(0, 12);
-      els.cleanCompSummary.textContent = `Tabla de componentes CLEAN acumulados por celda (${cleanData.groupedComponents.length} celdas activas; mostrando las ${top.length} principales)`;
+      els.cleanCompSummary.textContent = t().clean_comp_summary(cleanData.groupedComponents.length, top.length);
       els.cleanCompBody.innerHTML = top.map((c, idx) => `
         <tr>
           <td class="num">${idx + 1}</td>
@@ -347,9 +400,10 @@ document.addEventListener('DOMContentLoaded', () => {
       0.0
     );
 
-    if (els.phase1Label) els.phase1Label.textContent = `Error de fase estación ${res.stations[0]} (θ₁):`;
-    if (els.phase2Label) els.phase2Label.textContent = `Error de fase estación ${res.stations[1]} (θ₂):`;
-    if (els.phase3Label) els.phase3Label.textContent = `Error de fase estación ${res.stations[2]} (θ₃):`;
+    const tr = t();
+    if (els.phase1Label) els.phase1Label.textContent = tr.phase_err_lbl(res.stations[0], '₁');
+    if (els.phase2Label) els.phase2Label.textContent = tr.phase_err_lbl(res.stations[1], '₂');
+    if (els.phase3Label) els.phase3Label.textContent = tr.phase_err_lbl(res.stations[2], '₃');
 
     if (els.phase1Out) els.phase1Out.textContent = formatSigned(appState.antPhases[0], 0, '°');
     if (els.phase2Out) els.phase2Out.textContent = formatSigned(appState.antPhases[1], 0, '°');
@@ -375,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const sumRow = `
         <tr class="summary-row">
-          <th colspan="3">Suma de clausura Φ = φ₁₂ + φ₂₃ + φ₃₁ (envuelta en −180° a +180°)</th>
+          <th colspan="3">${tr.closure_sum_row}</th>
           <td class="num"><strong>${formatSigned(res.closureTrue, 2, '°')}</strong></td>
           <td class="num">0.0°</td>
           <td class="num"><strong>${formatSigned(res.closureObs, 2, '°')}</strong></td>
@@ -385,10 +439,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (els.closureSummary) {
-      const zeroNote = Math.abs(res.closureTrue) < 0.05
-        ? 'Para una fuente puntual (centrada o desplazada) o simétrica respecto al origen, la fase de clausura intrínseca es 0.00°.'
-        : 'Una fase de clausura intrínseca distinta de cero indica estructura asimétrica en la distribución de brillo I(l, m).';
-      els.closureSummary.textContent = `Triángulo evaluado en H = 0.0 h sobre ${res.stations.join(' → ')} → ${res.stations[0]} para el modelo «${appState.currentSkyModel.name}». Diferencia |Φ_obs − Φ_true| = ${Math.abs(res.residualErr).toFixed(4)}° (${res.isInvariant ? 'cancelación exacta de errores de estación' : 'desvío numérico'}). ${zeroNote}`;
+      const zeroNote = Math.abs(res.closureTrue) < 0.05 ? tr.closure_zero_yes : tr.closure_zero_no;
+      const invText = res.isInvariant ? tr.closure_inv_yes : tr.closure_inv_no;
+      els.closureSummary.textContent = tr.closure_summary(
+        res.stations,
+        localizedField(appState.currentSkyModel, 'name'),
+        Math.abs(res.residualErr).toFixed(4),
+        invText,
+        zeroNote
+      );
     }
   }
 
@@ -502,7 +561,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const fov = appState.gridSize * appState.cellArcsec;
       if (els.cellOut) els.cellOut.textContent = `${appState.cellArcsec.toFixed(2)}" / px`;
       if (els.cellHelp) {
-        els.cellHelp.textContent = `Campo de visión: ${fov.toFixed(1)}" × ${fov.toFixed(1)}" (grilla ${appState.gridSize}×${appState.gridSize}).`;
+        els.cellHelp.textContent = t().fov_help(fov, appState.gridSize);
       }
       if (dftTimer) clearTimeout(dftTimer);
       dftTimer = setTimeout(runHeavyDFTAndClean, 75);
@@ -521,7 +580,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     els.threshSlider.addEventListener('input', () => {
       appState.cleanThresholdFrac = parseFloat(els.threshSlider.value);
-      if (els.threshOut) els.threshOut.textContent = `${(appState.cleanThresholdFrac * 100).toFixed(0)}% del pico`;
+      if (els.threshOut) els.threshOut.textContent = t().thresh_of_peak((appState.cleanThresholdFrac * 100).toFixed(0));
     });
 
     els.runCleanBtn.addEventListener('click', () => {
@@ -605,6 +664,43 @@ document.addEventListener('DOMContentLoaded', () => {
     themeBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         applyTheme(btn.dataset.themeValue, true);
+      });
+    });
+
+    // Selector de idioma ES / EN (default: ES)
+    const LANG_KEY = 'ori-lang';
+    const langBtns = Array.from(document.querySelectorAll('.lang-btn'));
+
+    function applyLang(lang, persist = false, rerender = true) {
+      const normalized = lang === 'en' ? 'en' : 'es';
+      appState.lang = normalized;
+      langBtns.forEach(btn => {
+        const active = btn.dataset.langValue === normalized;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (persist) {
+        try { localStorage.setItem(LANG_KEY, normalized); } catch (e) {}
+      }
+      applyStaticTranslations();
+      if (rerender && uvData) {
+        renderSynthesisSection();
+        renderImagingSection();
+        renderCleanSection();
+        renderClosureSection();
+      }
+    }
+
+    let initialLang = 'es';
+    try {
+      const storedLang = localStorage.getItem(LANG_KEY);
+      if (storedLang === 'en' || storedLang === 'es') initialLang = storedLang;
+    } catch (e) {}
+    applyLang(initialLang, false, false);
+
+    langBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyLang(btn.dataset.langValue, true, true);
       });
     });
   }
