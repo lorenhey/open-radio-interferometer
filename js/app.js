@@ -571,6 +571,42 @@ document.addEventListener('DOMContentLoaded', () => {
       }, { rootMargin: '-15% 0px -70% 0px' });
       sections.forEach(sec => obs.observe(sec));
     }
+
+    // Selector de tema Sistema / Oscuro / Claro (default: Sistema)
+    const THEME_KEY = 'ori-theme';
+    const themeBtns = Array.from(document.querySelectorAll('.theme-btn'));
+
+    function applyTheme(mode, persist = false) {
+      const normalized = (mode === 'dark' || mode === 'light') ? mode : 'system';
+      document.documentElement.dataset.theme = normalized;
+      themeBtns.forEach(btn => {
+        const active = btn.dataset.themeValue === normalized;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      if (persist) {
+        try {
+          if (normalized === 'system') {
+            localStorage.removeItem(THEME_KEY);
+          } else {
+            localStorage.setItem(THEME_KEY, normalized);
+          }
+        } catch (e) {}
+      }
+    }
+
+    let initialTheme = 'system';
+    try {
+      const stored = localStorage.getItem(THEME_KEY);
+      if (stored === 'dark' || stored === 'light') initialTheme = stored;
+    } catch (e) {}
+    applyTheme(initialTheme, false);
+
+    themeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        applyTheme(btn.dataset.themeValue, true);
+      });
+    });
   }
 
   initControls();

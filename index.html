@@ -4,7 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>open-radio-interferometer — Cuaderno de síntesis de apertura y radiointerferometría</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23f7f4ec'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%231b4965' stroke-width='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='30' stroke='%231b4965' stroke-width='1.5'/%3E%3Cline x1='2' y1='16' x2='30' y2='16' stroke='%231b4965' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%239e3b24'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23ffffff'/%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23111111' stroke-width='2'/%3E%3Cline x1='16' y1='2' x2='16' y2='30' stroke='%23111111' stroke-width='1.5'/%3E%3Cline x1='2' y1='16' x2='30' y2='16' stroke='%23111111' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23004488'/%3E%3C/svg%3E">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('ori-theme'); } catch (e) {}
+      document.documentElement.dataset.theme = (saved === 'light' || saved === 'dark') ? saved : 'system';
+    })();
+  </script>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -14,6 +21,15 @@
       <div class="sidebar-brand">
         <p class="sidebar-title">open-radio-interferometer</p>
         <p class="sidebar-version">v2.0.0 · Laboratorio abierto</p>
+      </div>
+
+      <div class="theme-control">
+        <span class="theme-label" id="theme-group-label">Tema</span>
+        <div class="theme-toggle" role="group" aria-labelledby="theme-group-label">
+          <button type="button" class="theme-btn is-active" data-theme-value="system" aria-pressed="true">Sistema</button>
+          <button type="button" class="theme-btn" data-theme-value="dark" aria-pressed="false">Oscuro</button>
+          <button type="button" class="theme-btn" data-theme-value="light" aria-pressed="false">Claro</button>
+        </div>
       </div>
 
       <nav aria-label="Secciones">
