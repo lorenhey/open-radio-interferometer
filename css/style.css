@@ -1,0 +1,91 @@
+/* open-radio-interferometer - Radio Astronomy Laboratory Stylesheet */
+
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg-main: #060913;
+  --bg-card: #0c1222;
+  --bg-card-subtle: #111a30;
+  --border-subtle: #1e293b;
+  --border-focus: #06b6d4;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  --accent-cyan: #06b6d4;
+  --accent-purple: #a855f7;
+  --accent-amber: #f59e0b;
+  --accent-emerald: #10b981;
+}
+
+body {
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  min-height: 100vh;
+}
+
+font-mono, pre, code, .font-mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* Tab Navigation */
+.nav-tab-btn.active-tab {
+  background-color: #1e293b;
+  color: #06b6d4;
+  border-bottom: 2px solid #06b6d4;
+}
+
+.nav-tab-btn.inactive-tab {
+  color: #94a3b8;
+  border-bottom: 2px solid transparent;
+}
+
+.nav-tab-btn.inactive-tab:hover {
+  color: #f1f5f9;
+  background-color: #0f172a;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #060913;
+}
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* Heatmap Canvas Presentation */
+canvas.heatmap-canvas {
+  image-rendering: -moz-crisp-edges;
+  image-rendering: pixelated;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+
+/* Range input styling */
+input[type=range] {
+  accent-color: #06b6d4;
+}
+
+/* Print styles */
+@media print {
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+  }
+  header, nav, button, input, select {
+    display: none !important;
+  }
+  .bg-slate-900, .bg-slate-950 {
+    background-color: #ffffff !important;
+    border: 1px solid #cccccc !important;
+    color: #000000 !important;
+  }
+}
