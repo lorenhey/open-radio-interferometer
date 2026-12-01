@@ -1,48 +1,88 @@
 /**
  * open-radio-interferometer - Renderer
- * High-performance SVG & Canvas visualization:
- * - Antenna Array ENU physical geometry map
- * - Synthesis (u, v) plane coverage plotter
- * - False-color 2D Heatmaps (Dirty Beam, Dirty Image, Clean Components, Restored Image)
- * - 1D Intensity / Sidelobe Slice Profile
+ * Visualización científica SVG y Canvas (sin dependencias externas):
+ * - Mapa ENU del arreglo con escala 1:1 y prevención de solapamiento de etiquetas
+ * - Cobertura del plano (u, v) en kλ
+ * - Mapas de calor 2D con LUTs perceptualmente uniformes (Inferno, Viridis, Grises invertido)
+ * - Barra de color cuantitativa y perfil 1D central del Dirty Beam
  */
 
 const Renderer = (() => {
-  // Colormap palettes
-  function getInfernoColor(t) {
-    // t in [0..1]
-    const clamped = Math.max(0.0, Math.min(1.0, t));
-    // Approximated Inferno polynomial fit
-    const r = Math.min(255, Math.floor(255 * Math.pow(clamped, 0.6) * 1.2));
-    const g = Math.min(255, Math.floor(255 * Math.pow(clamped, 1.8) * 1.1));
-    const b = Math.min(255, Math.floor(255 * (Math.sin(clamped * Math.PI) * 0.7 + (clamped > 0.8 ? (clamped - 0.8) * 5.0 : 0))));
-    return [r, g, b];
+  const INFERNO_STOPS = [
+    [0, 0, 4],
+    [27, 12, 65],
+    [74, 12, 107],
+    [120, 28, 109],
+    [165, 44, 96],
+    [207, 68, 70],
+    [237, 105, 37],
+    [251, 155, 6],
+    [252, 255, 164]
+  ];
+
+  const VIRIDIS_STOPS = [
+    [68, 1, 84],
+    [72, 40, 120],
+    [62, 73, 137],
+    [49, 104, 142],
+    [38, 130, 142],
+    [31, 158, 137],
+    [53, 183, 121],
+    [110, 206, 88],
+    [253, 231, 37]
+  ];
+
+  const GRAY_INV_STOPS = [
+    [250, 248, 242],
+    [226, 222, 212],
+    [194, 189, 178],
+    [154, 148, 138],
+    [112, 107, 98],
+    [74, 70, 64],
+    [44, 41, 38],
+    [24, 22, 20],
+    [10, 9, 8]
+  ];
+
+  function sampleStops(stops, t) {
+    const c = Math.max(0.0, Math.min(1.0, t));
+    const maxIdx = stops.length - 1;
+    const pos = c * maxIdx;
+    const idx = Math.min(maxIdx - 1, Math.floor(pos));
+    const frac = pos - idx;
+    const a = stops[idx];
+    const b = stops[idx + 1];
+    return [
+      Math.round(a[0] + (b[0] - a[0]) * frac),
+      Math.round(a[1] + (b[1] - a[1]) * frac),
+      Math.round(a[2] + (b[2] - a[2]) * frac)
+    ];
   }
 
-  function getViridisColor(t) {
-    const c = Math.max(0.0, Math.min(1.0, t));
-    const r = Math.floor(255 * (0.28 + 0.72 * Math.pow(c, 2.0)));
-    const g = Math.floor(255 * Math.sin(c * Math.PI * 0.9));
-    const b = Math.floor(255 * (0.55 * Math.cos(c * Math.PI * 0.7) + 0.45));
-    return [Math.max(0, Math.min(255, r)), Math.max(0, Math.min(255, g)), Math.max(0, Math.min(255, b))];
+  function getPaletteColor(paletteName, t) {
+    if (paletteName === 'viridis') return sampleStops(VIRIDIS_STOPS, t);
+    if (paletteName === 'gray_inv') return sampleStops(GRAY_INV_STOPS, t);
+    return sampleStops(INFERNO_STOPS, t);
   }
 
-  function getRadioGlowColor(t) {
-    const c = Math.max(0.0, Math.min(1.0, t));
-    const r = Math.floor(255 * Math.pow(c, 2.5));
-    const g = Math.floor(255 * (0.3 * c + 0.7 * Math.pow(c, 1.2)));
-    const b = Math.floor(255 * Math.pow(c, 0.7));
-    return [r, g, b];
+  function formatMeters(val) {
+    if (Math.abs(val) >= 1000) return `${(val / 1000).toFixed(1)}k`;
+    return `${Math.round(val)}`;
   }
 
   /**
-   * Render Antenna Array layout in local ENU coordinates.
+   * Renderiza la geometría física del arreglo en coordenadas ENU (escala 1:1).
    */
   function renderArrayMap(container, array) {
     if (!container || !array || !array.antennas) return;
-    const width = 450;
-    const height = 350;
-    const padding = 40;
+
+    const width = 420;
+    const height = 420;
+    const margin = { top: 24, right: 24, bottom: 44, left: 52 };
+    const plotSize = Math.min(
+      width - margin.left - margin.right,
+      height - margin.top - margin.bottom
+    );
 
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     array.antennas.forEach(a => {
@@ -52,135 +92,224 @@ const Renderer = (() => {
       if (a.y > maxY) maxY = a.y;
     });
 
-    const spanX = Math.max(10, maxX - minX);
-    const spanY = Math.max(10, maxY - minY);
-    const maxSpan = Math.max(spanX, spanY) * 1.25;
+    const spanX = Math.max(20, maxX - minX);
+    const spanY = Math.max(20, maxY - minY);
+    const maxSpan = Math.max(spanX, spanY) * 1.24;
     const midX = (minX + maxX) / 2.0;
     const midY = (minY + maxY) / 2.0;
 
+    const originX = margin.left + plotSize / 2.0;
+    const originY = margin.top + plotSize / 2.0;
+
     function toSvgX(x) {
-      return width / 2.0 + ((x - midX) / maxSpan) * (width - 2 * padding);
+      return originX + ((x - midX) / maxSpan) * plotSize;
     }
     function toSvgY(y) {
-      return height / 2.0 - ((y - midY) / maxSpan) * (height - 2 * padding);
+      return originY - ((y - midY) / maxSpan) * plotSize;
     }
 
-    // Baselines lines
+    // Marcas de grilla simétricas
+    const halfSpan = maxSpan / 2.0;
+    const xTicks = [midX - halfSpan * 0.75, midX, midX + halfSpan * 0.75];
+    const yTicks = [midY - halfSpan * 0.75, midY, midY + halfSpan * 0.75];
+
+    let gridSvg = '';
+    xTicks.forEach(xv => {
+      const px = toSvgX(xv);
+      gridSvg += `
+        <line x1="${px.toFixed(1)}" y1="${margin.top}" x2="${px.toFixed(1)}" y2="${margin.top + plotSize}" stroke="#e2dcd0" stroke-width="0.9" />
+        <line x1="${px.toFixed(1)}" y1="${margin.top + plotSize}" x2="${px.toFixed(1)}" y2="${margin.top + plotSize + 4}" stroke="#5f584d" stroke-width="1" />
+        <text x="${px.toFixed(1)}" y="${margin.top + plotSize + 16}" fill="#4d483f" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="middle">${formatMeters(xv)}</text>
+      `;
+    });
+
+    yTicks.forEach(yv => {
+      const py = toSvgY(yv);
+      gridSvg += `
+        <line x1="${margin.left}" y1="${py.toFixed(1)}" x2="${margin.left + plotSize}" y2="${py.toFixed(1)}" stroke="#e2dcd0" stroke-width="0.9" />
+        <line x1="${margin.left - 4}" y1="${py.toFixed(1)}" x2="${margin.left}" y2="${py.toFixed(1)}" stroke="#5f584d" stroke-width="1" />
+        <text x="${margin.left - 8}" y="${(py + 3.5).toFixed(1)}" fill="#4d483f" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="end">${formatMeters(yv)}</text>
+      `;
+    });
+
+    // Líneas de base físicas
     let baselinesSvg = '';
+    const lineOpacity = array.antennas.length > 12 ? '0.32' : '0.65';
     for (let i = 0; i < array.antennas.length; i++) {
       for (let j = i + 1; j < array.antennas.length; j++) {
         const a1 = array.antennas[i];
         const a2 = array.antennas[j];
-        baselinesSvg += `
-          <line x1="${toSvgX(a1.x)}" y1="${toSvgY(a1.y)}" x2="${toSvgX(a2.x)}" y2="${toSvgY(a2.y)}" stroke="#1e293b" stroke-dasharray="2 3" stroke-width="1.0" />
-        `;
+        baselinesSvg += `<line x1="${toSvgX(a1.x).toFixed(1)}" y1="${toSvgY(a1.y).toFixed(1)}" x2="${toSvgX(a2.x).toFixed(1)}" y2="${toSvgY(a2.y).toFixed(1)}" stroke="#b8af9e" stroke-width="0.8" opacity="${lineOpacity}" />`;
       }
     }
 
-    // Antenna circles
+    // Etiquetas sin solapamiento (priorizando extremos y núcleo)
+    const antsSortedForLabel = array.antennas
+      .map(a => ({
+        ...a,
+        sx: toSvgX(a.x),
+        sy: toSvgY(a.y),
+        dist: Math.hypot(a.x - midX, a.y - midY)
+      }))
+      .sort((a, b) => b.dist - a.dist);
+
+    const placedBoxes = [];
+    const labelMap = new Map();
+
+    antsSortedForLabel.forEach(a => {
+      const dx = a.sx - originX;
+      const dy = a.sy - originY;
+      const norm = Math.hypot(dx, dy) || 1;
+      const offX = (dx / norm) * 11;
+      const offY = (dy / norm) * 11;
+      const lx = Math.max(margin.left + 16, Math.min(margin.left + plotSize - 22, a.sx + (Math.abs(offX) < 3 ? 9 : offX)));
+      const ly = Math.max(margin.top + 12, Math.min(margin.top + plotSize - 6, a.sy + (Math.abs(offY) < 3 ? -8 : offY) + 3));
+
+      const box = { x1: lx - 14, y1: ly - 9, x2: lx + 18, y2: ly + 3 };
+      const collides = placedBoxes.some(b => !(box.x2 < b.x1 || box.x1 > b.x2 || box.y2 < b.y1 || box.y1 > b.y2));
+      if (!collides || array.antennas.length <= 8) {
+        placedBoxes.push(box);
+        labelMap.set(a.name, { lx, ly });
+      }
+    });
+
     let antsSvg = '';
     array.antennas.forEach(a => {
       const sx = toSvgX(a.x);
       const sy = toSvgY(a.y);
+      const lbl = labelMap.get(a.name);
       antsSvg += `
-        <circle cx="${sx}" cy="${sy}" r="5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5" />
-        <text x="${sx + 7}" y="${sy + 4}" fill="#e2e8f0" font-size="10" font-family="monospace">${a.name}</text>
+        <g>
+          <title>${a.name}: E=${a.x.toFixed(1)} m, N=${a.y.toFixed(1)} m, U=${(a.z || 0).toFixed(1)} m</title>
+          <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.2" fill="#1b4965" stroke="#fbf9f3" stroke-width="1.3" />
+          ${lbl ? `<text x="${lbl.lx.toFixed(1)}" y="${lbl.ly.toFixed(1)}" fill="#1d1b18" font-size="9.5" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="middle">${a.name}</text>` : ''}
+        </g>
       `;
     });
 
-    container.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto bg-slate-950 rounded-lg border border-slate-800 shadow-inner">
-        <!-- Axes -->
-        <line x1="${width/2}" y1="${padding/2}" x2="${width/2}" y2="${height - padding/2}" stroke="#334155" stroke-width="0.8" stroke-dasharray="2 2" />
-        <line x1="${padding/2}" y1="${height/2}" x2="${width - padding/2}" y2="${height/2}" stroke="#334155" stroke-width="0.8" stroke-dasharray="2 2" />
-        <text x="${width - 25}" y="${height/2 - 6}" fill="#64748b" font-size="10" font-family="sans-serif">Este (+X)</text>
-        <text x="${width/2 + 6}" y="${20}" fill="#64748b" font-size="10" font-family="sans-serif">Norte (+Y)</text>
+    // Escala gráfica
+    const scalePx = 56;
+    const scaleMeters = maxSpan * (scalePx / plotSize);
 
+    container.innerHTML = `
+      <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="Mapa de posiciones de antenas en coordenadas locales ENU">
+        <rect x="${margin.left}" y="${margin.top}" width="${plotSize}" height="${plotSize}" fill="#fbf9f3" stroke="#8f8676" stroke-width="1" />
+        ${gridSvg}
         ${baselinesSvg}
         ${antsSvg}
 
-        <!-- Scale indicator -->
-        <g transform="translate(${padding}, ${height - 25})">
-          <line x1="0" y1="0" x2="60" y2="0" stroke="#94a3b8" stroke-width="2" />
-          <line x1="0" y1="-4" x2="0" y2="4" stroke="#94a3b8" stroke-width="1.5" />
-          <line x1="60" y1="-4" x2="60" y2="4" stroke="#94a3b8" stroke-width="1.5" />
-          <text x="30" y="-6" fill="#94a3b8" font-size="9" text-anchor="middle" font-family="monospace">
-            ${(maxSpan * (60 / (width - 2 * padding))).toFixed(0)} m
-          </text>
+        <!-- Barra de escala -->
+        <g transform="translate(${margin.left + 12}, ${margin.top + plotSize - 14})">
+          <rect x="-4" y="-14" width="${scalePx + 8}" height="20" fill="#fbf9f3" opacity="0.88" />
+          <line x1="0" y1="0" x2="${scalePx}" y2="0" stroke="#1d1b18" stroke-width="1.5" />
+          <line x1="0" y1="-3" x2="0" y2="3" stroke="#1d1b18" stroke-width="1.2" />
+          <line x1="${scalePx}" y1="-3" x2="${scalePx}" y2="3" stroke="#1d1b18" stroke-width="1.2" />
+          <text x="${scalePx / 2}" y="-4" fill="#1d1b18" font-size="9.5" text-anchor="middle" font-family="Consolas, 'DejaVu Sans Mono', monospace">${scaleMeters.toFixed(0)} m</text>
         </g>
+
+        <!-- Títulos de ejes -->
+        <text x="${margin.left + plotSize / 2}" y="${height - 8}" fill="#1d1b18" font-size="11" font-family="Georgia, serif" text-anchor="middle">Este, E [m]</text>
+        <text x="14" y="${margin.top + plotSize / 2}" fill="#1d1b18" font-size="11" font-family="Georgia, serif" text-anchor="middle" transform="rotate(-90, 14, ${margin.top + plotSize / 2})">Norte, N [m]</text>
       </svg>
     `;
   }
 
   /**
-   * Render (u, v) aperture synthesis plane in kilolambda (klambda).
+   * Renderiza la cobertura del plano de frecuencias espaciales (u, v) en kλ.
    */
   function renderUVCoverage(container, uvData) {
     if (!container || !uvData || !uvData.uvPoints) return;
-    const width = 450;
-    const height = 450;
-    const padding = 45;
-    const maxUV = (uvData.maxBaselineLambda * 1.15) / 1000.0; // in klambda
+
+    const width = 420;
+    const height = 420;
+    const margin = { top: 24, right: 24, bottom: 44, left: 52 };
+    const plotSize = Math.min(
+      width - margin.left - margin.right,
+      height - margin.top - margin.bottom
+    );
+
+    const maxUV = (uvData.maxBaselineLambda * 1.12) / 1000.0;
     const plotMax = Math.max(0.5, maxUV);
+    const cx = margin.left + plotSize / 2.0;
+    const cy = margin.top + plotSize / 2.0;
+    const halfPlot = plotSize / 2.0;
 
-    function toSvgX(uKlambda) {
-      return width / 2.0 + (uKlambda / plotMax) * (width / 2.0 - padding);
+    function toSvgX(uKl) {
+      return cx + (uKl / plotMax) * halfPlot;
     }
-    function toSvgY(vKlambda) {
-      return height / 2.0 - (vKlambda / plotMax) * (height / 2.0 - padding);
+    function toSvgY(vKl) {
+      return cy - (vKl / plotMax) * halfPlot;
     }
 
-    // Concentric grid circles
-    const radiiFractions = [0.25, 0.5, 0.75, 1.0];
-    let circlesSvg = '';
-    radiiFractions.forEach(f => {
-      const rPx = f * (width / 2.0 - padding);
-      const valKlambda = (f * plotMax).toFixed(1);
-      circlesSvg += `
-        <circle cx="${width/2}" cy="${height/2}" r="${rPx}" fill="none" stroke="#1e293b" stroke-dasharray="2 3" stroke-width="1" />
-        <text x="${width/2 + 4}" y="${height/2 - rPx + 11}" fill="#475569" font-size="9" font-family="monospace">${valKlambda} kλ</text>
+    const tickFracs = [-0.75, 0, 0.75];
+    let axesTicksSvg = '';
+    tickFracs.forEach(f => {
+      const val = f * plotMax;
+      const px = toSvgX(val);
+      const py = toSvgY(val);
+      const txt = f === 0 ? '0' : val.toFixed(1);
+      axesTicksSvg += `
+        <line x1="${px.toFixed(1)}" y1="${margin.top + plotSize}" x2="${px.toFixed(1)}" y2="${margin.top + plotSize + 4}" stroke="#5f584d" stroke-width="1" />
+        <text x="${px.toFixed(1)}" y="${margin.top + plotSize + 16}" fill="#4d483f" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="middle">${txt}</text>
+        <line x1="${margin.left - 4}" y1="${py.toFixed(1)}" x2="${margin.left}" y2="${py.toFixed(1)}" stroke="#5f584d" stroke-width="1" />
+        <text x="${margin.left - 8}" y="${(py + 3.5).toFixed(1)}" fill="#4d483f" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="end">${txt}</text>
       `;
     });
 
-    // UV points
-    let pointsSvg = '';
-    uvData.uvPoints.forEach(pt => {
-      const sx = toSvgX(pt.u / 1000.0);
-      const sy = toSvgY(pt.v / 1000.0);
-      const color = pt.isConjugate ? '#a855f7' : '#06b6d4';
-      pointsSvg += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="1.6" fill="${color}" opacity="0.8" />`;
+    const radiiFractions = [0.25, 0.5, 0.75, 1.0];
+    let circlesSvg = '';
+    radiiFractions.forEach(f => {
+      const rPx = f * halfPlot;
+      const valKl = (f * plotMax).toFixed(1);
+      circlesSvg += `
+        <circle cx="${cx}" cy="${cy}" r="${rPx.toFixed(1)}" fill="none" stroke="#dbd4c4" stroke-dasharray="2 3" stroke-width="0.9" />
+        <text x="${(cx + 4).toFixed(1)}" y="${(cy - rPx + 11).toFixed(1)}" fill="#6a6357" font-size="9" font-family="Consolas, 'DejaVu Sans Mono', monospace">${valKl} kλ</text>
+      `;
     });
 
+    let pointsSvg = '';
+    const rDot = uvData.uvPoints.length > 3000 ? '1.3' : '1.7';
+    for (let i = 0; i < uvData.uvPoints.length; i++) {
+      const pt = uvData.uvPoints[i];
+      const sx = toSvgX(pt.u / 1000.0);
+      const sy = toSvgY(pt.v / 1000.0);
+      const color = pt.isConjugate ? '#9e3b24' : '#1b4965';
+      pointsSvg += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${rDot}" fill="${color}" opacity="0.78" />`;
+    }
+
     container.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto bg-slate-950 rounded-lg border border-slate-800 shadow-inner">
-        <!-- Axes -->
-        <line x1="${width/2}" y1="${padding/2}" x2="${width/2}" y2="${height - padding/2}" stroke="#334155" stroke-width="1" />
-        <line x1="${padding/2}" y1="${height/2}" x2="${width - padding/2}" y2="${height/2}" stroke="#334155" stroke-width="1" />
-        <text x="${width - 15}" y="${height/2 - 6}" fill="#94a3b8" font-size="10" font-family="sans-serif" text-anchor="end">+u (kλ)</text>
-        <text x="${width/2 + 6}" y="${22}" fill="#94a3b8" font-size="10" font-family="sans-serif">+v (kλ)</text>
-
-        ${circlesSvg}
-        ${pointsSvg}
-
-        <!-- Center Cross -->
-        <circle cx="${width/2}" cy="${height/2}" r="3" fill="#f59e0b" />
-
-        <!-- Legend -->
-        <g transform="translate(15, ${height - 18})">
-          <circle cx="5" cy="0" r="3" fill="#06b6d4" />
-          <text x="12" y="3" fill="#94a3b8" font-size="9" font-family="sans-serif">Visibilidad V(u,v)</text>
-          <circle cx="115" cy="0" r="3" fill="#a855f7" />
-          <text x="122" y="3" fill="#94a3b8" font-size="9" font-family="sans-serif">Conjugada V*( -u,-v)</text>
+      <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="Cobertura del plano (u, v) en kilolongitudes de onda">
+        <defs>
+          <clipPath id="uv-plot-clip">
+            <rect x="${margin.left}" y="${margin.top}" width="${plotSize}" height="${plotSize}" />
+          </clipPath>
+        </defs>
+        <rect x="${margin.left}" y="${margin.top}" width="${plotSize}" height="${plotSize}" fill="#fbf9f3" stroke="#8f8676" stroke-width="1" />
+        <line x1="${cx}" y1="${margin.top}" x2="${cx}" y2="${margin.top + plotSize}" stroke="#c8c1b0" stroke-width="1" />
+        <line x1="${margin.left}" y1="${cy}" x2="${margin.left + plotSize}" y2="${cy}" stroke="#c8c1b0" stroke-width="1" />
+        ${axesTicksSvg}
+        <g clip-path="url(#uv-plot-clip)">
+          ${circlesSvg}
+          ${pointsSvg}
+          <line x1="${cx - 5}" y1="${cy}" x2="${cx + 5}" y2="${cy}" stroke="#1d1b18" stroke-width="1.2" />
+          <line x1="${cx}" y1="${cy - 5}" x2="${cx}" y2="${cy + 5}" stroke="#1d1b18" stroke-width="1.2" />
         </g>
+
+        <text x="${margin.left + plotSize / 2}" y="${height - 8}" fill="#1d1b18" font-size="11" font-family="Georgia, serif" text-anchor="middle">u [kλ]</text>
+        <text x="14" y="${margin.top + plotSize / 2}" fill="#1d1b18" font-size="11" font-family="Georgia, serif" text-anchor="middle" transform="rotate(-90, 14, ${margin.top + plotSize / 2})">v [kλ]</text>
       </svg>
+      <div class="plot-legend">
+        <span><i class="swatch swatch-primary"></i> V(u, v)</span>
+        <span><i class="swatch swatch-secondary"></i> V*(−u, −v) conjugada hermitiana</span>
+      </div>
     `;
   }
 
   /**
-   * Render 2D matrix on an HTML5 Canvas as false-color radio heatmap.
+   * Renderiza una matriz 2D en un Canvas HTML5 con paleta científica y devuelve { minVal, maxVal }.
    */
   function renderHeatmap(canvas, grid, gridSize, paletteName = 'inferno') {
-    if (!canvas || !grid) return;
+    if (!canvas || !grid) return { minVal: 0, maxVal: 0 };
     const ctx = canvas.getContext('2d');
     canvas.width = gridSize;
     canvas.height = gridSize;
@@ -196,39 +325,64 @@ const Renderer = (() => {
     const imgData = ctx.createImageData(gridSize, gridSize);
     const data = imgData.data;
 
-    const colorFn = paletteName === 'viridis' ? getViridisColor :
-                    paletteName === 'radio_glow' ? getRadioGlowColor : getInfernoColor;
-
     for (let i = 0; i < grid.length; i++) {
       const norm = (grid[i] - minVal) / range;
-      const [r, g, b] = colorFn(norm);
+      const [r, g, b] = getPaletteColor(paletteName, norm);
       const pIdx = i * 4;
       data[pIdx] = r;
       data[pIdx + 1] = g;
       data[pIdx + 2] = b;
-      data[pIdx + 3] = 255; // Alpha
+      data[pIdx + 3] = 255;
     }
 
+    ctx.putImageData(imgData, 0, 0);
+    return { minVal, maxVal };
+  }
+
+  /**
+   * Dibuja una barra de color horizontal cuantitativa para la paleta activa.
+   */
+  function renderColorbar(canvas, paletteName = 'inferno') {
+    if (!canvas) return;
+    const width = 256;
+    const height = 10;
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    const imgData = ctx.createImageData(width, height);
+    const data = imgData.data;
+
+    for (let x = 0; x < width; x++) {
+      const [r, g, b] = getPaletteColor(paletteName, x / (width - 1));
+      for (let y = 0; y < height; y++) {
+        const idx = (y * width + x) * 4;
+        data[idx] = r;
+        data[idx + 1] = g;
+        data[idx + 2] = b;
+        data[idx + 3] = 255;
+      }
+    }
     ctx.putImageData(imgData, 0, 0);
   }
 
   /**
-   * Render 1D central horizontal profile slice (m=0 along l).
+   * Renderiza el corte 1D central (m = 0 a lo largo de l) del Dirty Beam.
    */
-  function render1DProfile(container, grid, gridSize, cellArcsec, title = 'Perfil Central (m=0)') {
+  function render1DProfile(container, grid, gridSize, cellArcsec, peakSidelobe = 0) {
     if (!container || !grid) return;
-    const width = 450;
-    const height = 180;
-    const padding = { top: 25, right: 30, bottom: 35, left: 45 };
-    const plotW = width - padding.left - padding.right;
-    const plotH = height - padding.top - padding.bottom;
+
+    const width = 680;
+    const height = 215;
+    const pad = { top: 22, right: 24, bottom: 40, left: 54 };
+    const plotW = width - pad.left - pad.right;
+    const plotH = height - pad.top - pad.bottom;
 
     const midY = Math.floor(gridSize / 2);
     const halfGrid = (gridSize - 1) / 2.0;
     const profile = [];
 
-    let minVal = Infinity;
-    let maxVal = -Infinity;
+    let minVal = 0;
+    let maxVal = 1.0;
 
     for (let x = 0; x < gridSize; x++) {
       const lArcsec = (x - halfGrid) * cellArcsec;
@@ -238,54 +392,77 @@ const Renderer = (() => {
       if (val > maxVal) maxVal = val;
     }
 
-    const range = maxVal - minVal > 1e-9 ? maxVal - minVal : 1.0;
+    const yMin = Math.min(-0.2, Math.floor(minVal * 10) / 10);
+    const yMax = Math.max(1.05, Math.ceil(maxVal * 10) / 10);
+    const yRange = yMax - yMin;
 
     function getX(i) {
-      return padding.left + (i / (gridSize - 1)) * plotW;
+      return pad.left + (i / (gridSize - 1)) * plotW;
     }
     function getY(v) {
-      return padding.top + plotH * (1.0 - (v - minVal) / range);
+      return pad.top + plotH * (1.0 - (v - yMin) / yRange);
     }
 
     let pathD = '';
     profile.forEach((p, i) => {
-      const px = getX(i);
-      const py = getY(p.val);
-      if (i === 0) pathD += `M ${px.toFixed(1)} ${py.toFixed(1)}`;
-      else pathD += ` L ${px.toFixed(1)} ${py.toFixed(1)}`;
+      const px = getX(i).toFixed(1);
+      const py = getY(p.val).toFixed(1);
+      pathD += (i === 0 ? `M ${px} ${py}` : ` L ${px} ${py}`);
     });
 
-    const zeroY = getY(0);
+    const yTicks = [1.0, 0.5, 0.0, yMin].filter((v, idx, arr) => arr.indexOf(v) === idx);
+    let yTicksSvg = '';
+    yTicks.forEach(v => {
+      const py = getY(v);
+      const isZero = Math.abs(v) < 1e-6;
+      yTicksSvg += `
+        <line x1="${pad.left}" y1="${py.toFixed(1)}" x2="${pad.left + plotW}" y2="${py.toFixed(1)}" stroke="${isZero ? '#8f8676' : '#e2dcd0'}" stroke-width="${isZero ? '1' : '0.8'}" ${isZero ? 'stroke-dasharray="3 3"' : ''} />
+        <text x="${pad.left - 8}" y="${(py + 3.5).toFixed(1)}" fill="#4d483f" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="end">${v.toFixed(1)}</text>
+      `;
+    });
+
+    const maxL = halfGrid * cellArcsec;
+    const xTickFracs = [0, 0.25, 0.5, 0.75, 1];
+    let xTicksSvg = '';
+    xTickFracs.forEach(f => {
+      const idx = f * (gridSize - 1);
+      const px = getX(idx);
+      const lVal = (f - 0.5) * 2.0 * maxL;
+      const lbl = Math.abs(lVal) < 0.05 ? '0"' : `${lVal > 0 ? '+' : '−'}${Math.abs(lVal).toFixed(0)}"`;
+      xTicksSvg += `
+        <line x1="${px.toFixed(1)}" y1="${pad.top + plotH}" x2="${px.toFixed(1)}" y2="${pad.top + plotH + 4}" stroke="#5f584d" stroke-width="1" />
+        <text x="${px.toFixed(1)}" y="${pad.top + plotH + 17}" fill="#4d483f" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="middle">${lbl}</text>
+      `;
+    });
+
+    const sidelobeY = getY(peakSidelobe);
+    const sidelobeLabelY = Math.max(pad.top + 12, sidelobeY - 4);
+    const sidelobeDb = peakSidelobe > 1e-4 ? (10 * Math.log10(peakSidelobe)).toFixed(1) : '−∞';
+    const sidelobeSvg = peakSidelobe > 0.01 ? `
+      <line x1="${pad.left}" y1="${sidelobeY.toFixed(1)}" x2="${pad.left + plotW}" y2="${sidelobeY.toFixed(1)}" stroke="#9e3b24" stroke-dasharray="4 3" stroke-width="1" />
+      <text x="${pad.left + plotW - 4}" y="${sidelobeLabelY.toFixed(1)}" fill="#9e3b24" font-size="9.5" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="end">Lóbulo sec. máx: ${(peakSidelobe * 100).toFixed(1)}% (${sidelobeDb} dB)</text>
+    ` : '';
 
     container.innerHTML = `
-      <svg viewBox="0 0 ${width} ${height}" class="w-full h-auto bg-slate-950 rounded-lg border border-slate-800 shadow-inner">
-        <!-- Title -->
-        <text x="${padding.left}" y="16" fill="#e2e8f0" font-size="10" font-weight="bold" font-family="sans-serif">${title}</text>
-        <text x="${width - padding.right}" y="16" fill="#94a3b8" font-size="9" text-anchor="end" font-family="monospace">Pico: ${maxVal.toFixed(3)}</text>
-
-        <!-- Zero line -->
-        ${zeroY >= padding.top && zeroY <= height - padding.bottom ? `
-          <line x1="${padding.left}" y1="${zeroY}" x2="${width - padding.right}" y2="${zeroY}" stroke="#475569" stroke-dasharray="2 2" stroke-width="0.8" />
-        ` : ''}
-
-        <!-- Center l=0 axis -->
-        <line x1="${getX(midY)}" y1="${padding.top}" x2="${getX(midY)}" y2="${height - padding.bottom}" stroke="#334155" stroke-dasharray="2 2" stroke-width="0.8" />
-
-        <!-- Profile Path -->
-        <path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="2" />
-
-        <!-- X ticks -->
-        <text x="${padding.left}" y="${height - 10}" fill="#64748b" font-size="9" font-family="monospace">-${(halfGrid * cellArcsec).toFixed(0)}"</text>
-        <text x="${getX(midY)}" y="${height - 10}" fill="#64748b" font-size="9" text-anchor="middle" font-family="monospace">l = 0"</text>
-        <text x="${width - padding.right}" y="${height - 10}" fill="#64748b" font-size="9" text-anchor="end" font-family="monospace">+${(halfGrid * cellArcsec).toFixed(0)}"</text>
+      <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="Corte transversal del Dirty Beam en m igual a 0">
+        <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="#fbf9f3" stroke="#8f8676" stroke-width="1" />
+        ${yTicksSvg}
+        <line x1="${getX(midY).toFixed(1)}" y1="${pad.top}" x2="${getX(midY).toFixed(1)}" y2="${pad.top + plotH}" stroke="#c8c1b0" stroke-dasharray="2 3" stroke-width="0.9" />
+        ${sidelobeSvg}
+        <path d="${pathD}" fill="none" stroke="#1b4965" stroke-width="1.8" />
+        ${xTicksSvg}
+        <text x="${pad.left + plotW / 2}" y="${height - 6}" fill="#1d1b18" font-size="11" font-family="Georgia, serif" text-anchor="middle">Desplazamiento angular l ["] (corte en m = 0")</text>
+        <text x="15" y="${pad.top + plotH / 2}" fill="#1d1b18" font-size="11" font-family="Georgia, serif" text-anchor="middle" transform="rotate(-90, 15, ${pad.top + plotH / 2})">B(l, 0) norm.</text>
       </svg>
     `;
   }
 
   return {
+    getPaletteColor,
     renderArrayMap,
     renderUVCoverage,
     renderHeatmap,
+    renderColorbar,
     render1DProfile
   };
 })();
