@@ -7,7 +7,15 @@ name = "open-radio-interferometer"
 version = "2.0.0"
 description = "A transparent, end-to-end radio interferometer laboratory: aperture synthesis, FX correlation, UVW transformations, and imaging."
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.9"
+classifiers = [
+    "License :: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Astronomy",
+]
 dependencies = [
     "numpy",
     "scipy",

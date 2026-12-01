@@ -1,2 +1,0 @@
-[console_scripts]
-ori = open_radio_interferometer.cli.main:cli
