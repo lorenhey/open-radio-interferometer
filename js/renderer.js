@@ -32,16 +32,17 @@ const Renderer = (() => {
     [253, 231, 37]
   ];
 
+  // Escala de grises neutra pura (blanco puro a negro puro)
   const GRAY_INV_STOPS = [
-    [250, 248, 242],
-    [226, 222, 212],
-    [194, 189, 178],
-    [154, 148, 138],
-    [112, 107, 98],
-    [74, 70, 64],
-    [44, 41, 38],
-    [24, 22, 20],
-    [10, 9, 8]
+    [255, 255, 255],
+    [224, 224, 224],
+    [192, 192, 192],
+    [160, 160, 160],
+    [128, 128, 128],
+    [96, 96, 96],
+    [64, 64, 64],
+    [32, 32, 32],
+    [0, 0, 0]
   ];
 
   function sampleStops(stops, t) {
@@ -108,7 +109,6 @@ const Renderer = (() => {
       return originY - ((y - midY) / maxSpan) * plotSize;
     }
 
-    // Marcas de grilla simétricas
     const halfSpan = maxSpan / 2.0;
     const xTicks = [midX - halfSpan * 0.75, midX, midX + halfSpan * 0.75];
     const yTicks = [midY - halfSpan * 0.75, midY, midY + halfSpan * 0.75];
@@ -117,33 +117,31 @@ const Renderer = (() => {
     xTicks.forEach(xv => {
       const px = toSvgX(xv);
       gridSvg += `
-        <line x1="${px.toFixed(1)}" y1="${margin.top}" x2="${px.toFixed(1)}" y2="${margin.top + plotSize}" stroke="#e2dcd0" stroke-width="0.9" />
-        <line x1="${px.toFixed(1)}" y1="${margin.top + plotSize}" x2="${px.toFixed(1)}" y2="${margin.top + plotSize + 4}" stroke="#5f584d" stroke-width="1" />
-        <text x="${px.toFixed(1)}" y="${margin.top + plotSize + 16}" fill="#4d483f" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="middle">${formatMeters(xv)}</text>
+        <line x1="${px.toFixed(1)}" y1="${margin.top}" x2="${px.toFixed(1)}" y2="${margin.top + plotSize}" stroke="var(--plot-grid)" stroke-width="0.9" />
+        <line x1="${px.toFixed(1)}" y1="${margin.top + plotSize}" x2="${px.toFixed(1)}" y2="${margin.top + plotSize + 4}" stroke="var(--plot-axis)" stroke-width="1" />
+        <text x="${px.toFixed(1)}" y="${margin.top + plotSize + 16}" fill="var(--ink-muted)" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="middle">${formatMeters(xv)}</text>
       `;
     });
 
     yTicks.forEach(yv => {
       const py = toSvgY(yv);
       gridSvg += `
-        <line x1="${margin.left}" y1="${py.toFixed(1)}" x2="${margin.left + plotSize}" y2="${py.toFixed(1)}" stroke="#e2dcd0" stroke-width="0.9" />
-        <line x1="${margin.left - 4}" y1="${py.toFixed(1)}" x2="${margin.left}" y2="${py.toFixed(1)}" stroke="#5f584d" stroke-width="1" />
-        <text x="${margin.left - 8}" y="${(py + 3.5).toFixed(1)}" fill="#4d483f" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="end">${formatMeters(yv)}</text>
+        <line x1="${margin.left}" y1="${py.toFixed(1)}" x2="${margin.left + plotSize}" y2="${py.toFixed(1)}" stroke="var(--plot-grid)" stroke-width="0.9" />
+        <line x1="${margin.left - 4}" y1="${py.toFixed(1)}" x2="${margin.left}" y2="${py.toFixed(1)}" stroke="var(--plot-axis)" stroke-width="1" />
+        <text x="${margin.left - 8}" y="${(py + 3.5).toFixed(1)}" fill="var(--ink-muted)" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="end">${formatMeters(yv)}</text>
       `;
     });
 
-    // Líneas de base físicas
     let baselinesSvg = '';
-    const lineOpacity = array.antennas.length > 12 ? '0.32' : '0.65';
+    const lineOpacity = array.antennas.length > 12 ? '0.35' : '0.65';
     for (let i = 0; i < array.antennas.length; i++) {
       for (let j = i + 1; j < array.antennas.length; j++) {
         const a1 = array.antennas[i];
         const a2 = array.antennas[j];
-        baselinesSvg += `<line x1="${toSvgX(a1.x).toFixed(1)}" y1="${toSvgY(a1.y).toFixed(1)}" x2="${toSvgX(a2.x).toFixed(1)}" y2="${toSvgY(a2.y).toFixed(1)}" stroke="#b8af9e" stroke-width="0.8" opacity="${lineOpacity}" />`;
+        baselinesSvg += `<line x1="${toSvgX(a1.x).toFixed(1)}" y1="${toSvgY(a1.y).toFixed(1)}" x2="${toSvgX(a2.x).toFixed(1)}" y2="${toSvgY(a2.y).toFixed(1)}" stroke="var(--plot-baseline)" stroke-width="0.8" opacity="${lineOpacity}" />`;
       }
     }
 
-    // Etiquetas sin solapamiento (priorizando extremos y núcleo)
     const antsSortedForLabel = array.antennas
       .map(a => ({
         ...a,
@@ -181,35 +179,34 @@ const Renderer = (() => {
       antsSvg += `
         <g>
           <title>${a.name}: E=${a.x.toFixed(1)} m, N=${a.y.toFixed(1)} m, U=${(a.z || 0).toFixed(1)} m</title>
-          <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.2" fill="#1b4965" stroke="#fbf9f3" stroke-width="1.3" />
-          ${lbl ? `<text x="${lbl.lx.toFixed(1)}" y="${lbl.ly.toFixed(1)}" fill="#1d1b18" font-size="9.5" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="middle">${a.name}</text>` : ''}
+          <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.2" fill="var(--accent)" stroke="var(--plot-bg)" stroke-width="1.3" />
+          ${lbl ? `<text x="${lbl.lx.toFixed(1)}" y="${lbl.ly.toFixed(1)}" fill="var(--ink)" font-size="9.5" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="middle">${a.name}</text>` : ''}
         </g>
       `;
     });
 
-    // Escala gráfica
     const scalePx = 56;
     const scaleMeters = maxSpan * (scalePx / plotSize);
 
     container.innerHTML = `
       <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="Mapa de posiciones de antenas en coordenadas locales ENU">
-        <rect x="${margin.left}" y="${margin.top}" width="${plotSize}" height="${plotSize}" fill="#fbf9f3" stroke="#8f8676" stroke-width="1" />
+        <rect x="${margin.left}" y="${margin.top}" width="${plotSize}" height="${plotSize}" fill="var(--plot-bg)" stroke="var(--rule-strong)" stroke-width="1" />
         ${gridSvg}
         ${baselinesSvg}
         ${antsSvg}
 
         <!-- Barra de escala -->
         <g transform="translate(${margin.left + 12}, ${margin.top + plotSize - 14})">
-          <rect x="-4" y="-14" width="${scalePx + 8}" height="20" fill="#fbf9f3" opacity="0.88" />
-          <line x1="0" y1="0" x2="${scalePx}" y2="0" stroke="#1d1b18" stroke-width="1.5" />
-          <line x1="0" y1="-3" x2="0" y2="3" stroke="#1d1b18" stroke-width="1.2" />
-          <line x1="${scalePx}" y1="-3" x2="${scalePx}" y2="3" stroke="#1d1b18" stroke-width="1.2" />
-          <text x="${scalePx / 2}" y="-4" fill="#1d1b18" font-size="9.5" text-anchor="middle" font-family="Consolas, 'DejaVu Sans Mono', monospace">${scaleMeters.toFixed(0)} m</text>
+          <rect x="-4" y="-14" width="${scalePx + 8}" height="20" fill="var(--plot-bg)" opacity="0.9" />
+          <line x1="0" y1="0" x2="${scalePx}" y2="0" stroke="var(--ink)" stroke-width="1.5" />
+          <line x1="0" y1="-3" x2="0" y2="3" stroke="var(--ink)" stroke-width="1.2" />
+          <line x1="${scalePx}" y1="-3" x2="${scalePx}" y2="3" stroke="var(--ink)" stroke-width="1.2" />
+          <text x="${scalePx / 2}" y="-4" fill="var(--ink)" font-size="9.5" text-anchor="middle" font-family="Consolas, 'DejaVu Sans Mono', monospace">${scaleMeters.toFixed(0)} m</text>
         </g>
 
         <!-- Títulos de ejes -->
-        <text x="${margin.left + plotSize / 2}" y="${height - 8}" fill="#1d1b18" font-size="11" font-family="Georgia, serif" text-anchor="middle">Este, E [m]</text>
-        <text x="14" y="${margin.top + plotSize / 2}" fill="#1d1b18" font-size="11" font-family="Georgia, serif" text-anchor="middle" transform="rotate(-90, 14, ${margin.top + plotSize / 2})">Norte, N [m]</text>
+        <text x="${margin.left + plotSize / 2}" y="${height - 8}" fill="var(--ink)" font-size="11" font-family="Georgia, serif" text-anchor="middle">Este, E [m]</text>
+        <text x="14" y="${margin.top + plotSize / 2}" fill="var(--ink)" font-size="11" font-family="Georgia, serif" text-anchor="middle" transform="rotate(-90, 14, ${margin.top + plotSize / 2})">Norte, N [m]</text>
       </svg>
     `;
   }
@@ -249,10 +246,10 @@ const Renderer = (() => {
       const py = toSvgY(val);
       const txt = f === 0 ? '0' : val.toFixed(1);
       axesTicksSvg += `
-        <line x1="${px.toFixed(1)}" y1="${margin.top + plotSize}" x2="${px.toFixed(1)}" y2="${margin.top + plotSize + 4}" stroke="#5f584d" stroke-width="1" />
-        <text x="${px.toFixed(1)}" y="${margin.top + plotSize + 16}" fill="#4d483f" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="middle">${txt}</text>
-        <line x1="${margin.left - 4}" y1="${py.toFixed(1)}" x2="${margin.left}" y2="${py.toFixed(1)}" stroke="#5f584d" stroke-width="1" />
-        <text x="${margin.left - 8}" y="${(py + 3.5).toFixed(1)}" fill="#4d483f" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="end">${txt}</text>
+        <line x1="${px.toFixed(1)}" y1="${margin.top + plotSize}" x2="${px.toFixed(1)}" y2="${margin.top + plotSize + 4}" stroke="var(--plot-axis)" stroke-width="1" />
+        <text x="${px.toFixed(1)}" y="${margin.top + plotSize + 16}" fill="var(--ink-muted)" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="middle">${txt}</text>
+        <line x1="${margin.left - 4}" y1="${py.toFixed(1)}" x2="${margin.left}" y2="${py.toFixed(1)}" stroke="var(--plot-axis)" stroke-width="1" />
+        <text x="${margin.left - 8}" y="${(py + 3.5).toFixed(1)}" fill="var(--ink-muted)" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="end">${txt}</text>
       `;
     });
 
@@ -262,8 +259,8 @@ const Renderer = (() => {
       const rPx = f * halfPlot;
       const valKl = (f * plotMax).toFixed(1);
       circlesSvg += `
-        <circle cx="${cx}" cy="${cy}" r="${rPx.toFixed(1)}" fill="none" stroke="#dbd4c4" stroke-dasharray="2 3" stroke-width="0.9" />
-        <text x="${(cx + 4).toFixed(1)}" y="${(cy - rPx + 11).toFixed(1)}" fill="#6a6357" font-size="9" font-family="Consolas, 'DejaVu Sans Mono', monospace">${valKl} kλ</text>
+        <circle cx="${cx}" cy="${cy}" r="${rPx.toFixed(1)}" fill="none" stroke="var(--plot-grid)" stroke-dasharray="2 3" stroke-width="0.9" />
+        <text x="${(cx + 4).toFixed(1)}" y="${(cy - rPx + 11).toFixed(1)}" fill="var(--ink-faint)" font-size="9" font-family="Consolas, 'DejaVu Sans Mono', monospace">${valKl} kλ</text>
       `;
     });
 
@@ -273,8 +270,8 @@ const Renderer = (() => {
       const pt = uvData.uvPoints[i];
       const sx = toSvgX(pt.u / 1000.0);
       const sy = toSvgY(pt.v / 1000.0);
-      const color = pt.isConjugate ? '#9e3b24' : '#1b4965';
-      pointsSvg += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${rDot}" fill="${color}" opacity="0.78" />`;
+      const color = pt.isConjugate ? 'var(--secondary)' : 'var(--accent)';
+      pointsSvg += `<circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${rDot}" fill="${color}" opacity="0.82" />`;
     }
 
     container.innerHTML = `
@@ -284,19 +281,19 @@ const Renderer = (() => {
             <rect x="${margin.left}" y="${margin.top}" width="${plotSize}" height="${plotSize}" />
           </clipPath>
         </defs>
-        <rect x="${margin.left}" y="${margin.top}" width="${plotSize}" height="${plotSize}" fill="#fbf9f3" stroke="#8f8676" stroke-width="1" />
-        <line x1="${cx}" y1="${margin.top}" x2="${cx}" y2="${margin.top + plotSize}" stroke="#c8c1b0" stroke-width="1" />
-        <line x1="${margin.left}" y1="${cy}" x2="${margin.left + plotSize}" y2="${cy}" stroke="#c8c1b0" stroke-width="1" />
+        <rect x="${margin.left}" y="${margin.top}" width="${plotSize}" height="${plotSize}" fill="var(--plot-bg)" stroke="var(--rule-strong)" stroke-width="1" />
+        <line x1="${cx}" y1="${margin.top}" x2="${cx}" y2="${margin.top + plotSize}" stroke="var(--rule)" stroke-width="1" />
+        <line x1="${margin.left}" y1="${cy}" x2="${margin.left + plotSize}" y2="${cy}" stroke="var(--rule)" stroke-width="1" />
         ${axesTicksSvg}
         <g clip-path="url(#uv-plot-clip)">
           ${circlesSvg}
           ${pointsSvg}
-          <line x1="${cx - 5}" y1="${cy}" x2="${cx + 5}" y2="${cy}" stroke="#1d1b18" stroke-width="1.2" />
-          <line x1="${cx}" y1="${cy - 5}" x2="${cx}" y2="${cy + 5}" stroke="#1d1b18" stroke-width="1.2" />
+          <line x1="${cx - 5}" y1="${cy}" x2="${cx + 5}" y2="${cy}" stroke="var(--ink)" stroke-width="1.2" />
+          <line x1="${cx}" y1="${cy - 5}" x2="${cx}" y2="${cy + 5}" stroke="var(--ink)" stroke-width="1.2" />
         </g>
 
-        <text x="${margin.left + plotSize / 2}" y="${height - 8}" fill="#1d1b18" font-size="11" font-family="Georgia, serif" text-anchor="middle">u [kλ]</text>
-        <text x="14" y="${margin.top + plotSize / 2}" fill="#1d1b18" font-size="11" font-family="Georgia, serif" text-anchor="middle" transform="rotate(-90, 14, ${margin.top + plotSize / 2})">v [kλ]</text>
+        <text x="${margin.left + plotSize / 2}" y="${height - 8}" fill="var(--ink)" font-size="11" font-family="Georgia, serif" text-anchor="middle">u [kλ]</text>
+        <text x="14" y="${margin.top + plotSize / 2}" fill="var(--ink)" font-size="11" font-family="Georgia, serif" text-anchor="middle" transform="rotate(-90, 14, ${margin.top + plotSize / 2})">v [kλ]</text>
       </svg>
       <div class="plot-legend">
         <span><i class="swatch swatch-primary"></i> V(u, v)</span>
@@ -416,8 +413,8 @@ const Renderer = (() => {
       const py = getY(v);
       const isZero = Math.abs(v) < 1e-6;
       yTicksSvg += `
-        <line x1="${pad.left}" y1="${py.toFixed(1)}" x2="${pad.left + plotW}" y2="${py.toFixed(1)}" stroke="${isZero ? '#8f8676' : '#e2dcd0'}" stroke-width="${isZero ? '1' : '0.8'}" ${isZero ? 'stroke-dasharray="3 3"' : ''} />
-        <text x="${pad.left - 8}" y="${(py + 3.5).toFixed(1)}" fill="#4d483f" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="end">${v.toFixed(1)}</text>
+        <line x1="${pad.left}" y1="${py.toFixed(1)}" x2="${pad.left + plotW}" y2="${py.toFixed(1)}" stroke="${isZero ? 'var(--rule-strong)' : 'var(--plot-grid)'}" stroke-width="${isZero ? '1' : '0.8'}" ${isZero ? 'stroke-dasharray="3 3"' : ''} />
+        <text x="${pad.left - 8}" y="${(py + 3.5).toFixed(1)}" fill="var(--ink-muted)" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="end">${v.toFixed(1)}</text>
       `;
     });
 
@@ -430,8 +427,8 @@ const Renderer = (() => {
       const lVal = (f - 0.5) * 2.0 * maxL;
       const lbl = Math.abs(lVal) < 0.05 ? '0"' : `${lVal > 0 ? '+' : '−'}${Math.abs(lVal).toFixed(0)}"`;
       xTicksSvg += `
-        <line x1="${px.toFixed(1)}" y1="${pad.top + plotH}" x2="${px.toFixed(1)}" y2="${pad.top + plotH + 4}" stroke="#5f584d" stroke-width="1" />
-        <text x="${px.toFixed(1)}" y="${pad.top + plotH + 17}" fill="#4d483f" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="middle">${lbl}</text>
+        <line x1="${px.toFixed(1)}" y1="${pad.top + plotH}" x2="${px.toFixed(1)}" y2="${pad.top + plotH + 4}" stroke="var(--plot-axis)" stroke-width="1" />
+        <text x="${px.toFixed(1)}" y="${pad.top + plotH + 17}" fill="var(--ink-muted)" font-size="10" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="middle">${lbl}</text>
       `;
     });
 
@@ -439,20 +436,20 @@ const Renderer = (() => {
     const sidelobeLabelY = Math.max(pad.top + 12, sidelobeY - 4);
     const sidelobeDb = peakSidelobe > 1e-4 ? (10 * Math.log10(peakSidelobe)).toFixed(1) : '−∞';
     const sidelobeSvg = peakSidelobe > 0.01 ? `
-      <line x1="${pad.left}" y1="${sidelobeY.toFixed(1)}" x2="${pad.left + plotW}" y2="${sidelobeY.toFixed(1)}" stroke="#9e3b24" stroke-dasharray="4 3" stroke-width="1" />
-      <text x="${pad.left + plotW - 4}" y="${sidelobeLabelY.toFixed(1)}" fill="#9e3b24" font-size="9.5" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="end">Lóbulo sec. máx: ${(peakSidelobe * 100).toFixed(1)}% (${sidelobeDb} dB)</text>
+      <line x1="${pad.left}" y1="${sidelobeY.toFixed(1)}" x2="${pad.left + plotW}" y2="${sidelobeY.toFixed(1)}" stroke="var(--secondary)" stroke-dasharray="4 3" stroke-width="1" />
+      <text x="${pad.left + plotW - 4}" y="${sidelobeLabelY.toFixed(1)}" fill="var(--secondary)" font-size="9.5" font-family="Consolas, 'DejaVu Sans Mono', monospace" text-anchor="end">Lóbulo sec. máx: ${(peakSidelobe * 100).toFixed(1)}% (${sidelobeDb} dB)</text>
     ` : '';
 
     container.innerHTML = `
       <svg viewBox="0 0 ${width} ${height}" class="plot-svg" role="img" aria-label="Corte transversal del Dirty Beam en m igual a 0">
-        <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="#fbf9f3" stroke="#8f8676" stroke-width="1" />
+        <rect x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="var(--plot-bg)" stroke="var(--rule-strong)" stroke-width="1" />
         ${yTicksSvg}
-        <line x1="${getX(midY).toFixed(1)}" y1="${pad.top}" x2="${getX(midY).toFixed(1)}" y2="${pad.top + plotH}" stroke="#c8c1b0" stroke-dasharray="2 3" stroke-width="0.9" />
+        <line x1="${getX(midY).toFixed(1)}" y1="${pad.top}" x2="${getX(midY).toFixed(1)}" y2="${pad.top + plotH}" stroke="var(--rule)" stroke-dasharray="2 3" stroke-width="0.9" />
         ${sidelobeSvg}
-        <path d="${pathD}" fill="none" stroke="#1b4965" stroke-width="1.8" />
+        <path d="${pathD}" fill="none" stroke="var(--accent)" stroke-width="1.8" />
         ${xTicksSvg}
-        <text x="${pad.left + plotW / 2}" y="${height - 6}" fill="#1d1b18" font-size="11" font-family="Georgia, serif" text-anchor="middle">Desplazamiento angular l ["] (corte en m = 0")</text>
-        <text x="15" y="${pad.top + plotH / 2}" fill="#1d1b18" font-size="11" font-family="Georgia, serif" text-anchor="middle" transform="rotate(-90, 15, ${pad.top + plotH / 2})">B(l, 0) norm.</text>
+        <text x="${pad.left + plotW / 2}" y="${height - 6}" fill="var(--ink)" font-size="11" font-family="Georgia, serif" text-anchor="middle">Desplazamiento angular l ["] (corte en m = 0")</text>
+        <text x="15" y="${pad.top + plotH / 2}" fill="var(--ink)" font-size="11" font-family="Georgia, serif" text-anchor="middle" transform="rotate(-90, 15, ${pad.top + plotH / 2})">B(l, 0) norm.</text>
       </svg>
     `;
   }
